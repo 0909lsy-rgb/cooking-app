@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="cooking_red">#B91C1C</color>
+    <color name="cooking_red_deep">#7F1D1D</color>
+    <color name="cooking_cream">#FFF7ED</color>
+    <color name="ic_launcher_background">#B91C1C</color>
+</resources>

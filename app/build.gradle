@@ -1,0 +1,70 @@
+plugins {
+    id "com.android.application"
+    id "org.jetbrains.kotlin.android"
+}
+
+// Release signing is optional for CI smoke builds:
+// - If KEYSTORE_PATH (+ KEYSTORE_PASSWORD / KEY_ALIAS / KEY_PASSWORD) are
+//   provided (locally or via GitHub Secrets), the release build is signed
+//   with that key and can be uploaded to Play Console.
+// - If absent, the release build falls back to the debug key so GitHub
+//   Actions still produces .aab/.apk artifacts. A debug-signed bundle
+//   CANNOT be uploaded to Play Console. See README.md.
+def keystorePath = System.getenv("KEYSTORE_PATH")
+def hasReleaseKeystore = keystorePath != null && file(keystorePath).exists()
+
+android {
+    namespace "com.kindhour.cooking"
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.kindhour.cooking"
+        minSdk 24
+        targetSdk 35
+        versionCode 1
+        versionName "1.0.0"
+    }
+
+    signingConfigs {
+        if (hasReleaseKeystore) {
+            release {
+                storeFile file(keystorePath)
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            // Minification off: thin WebView shell around one HTML file;
+            // shrinking risks stripping the AndroidShare JS bridge.
+            minifyEnabled false
+            shrinkResources false
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
+            signingConfig hasReleaseKeystore ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions {
+        jvmTarget = "17"
+    }
+    packaging {
+        resources {
+            excludes += ["/META-INF/{AL2.0,LGPL2.1}"]
+        }
+    }
+}
+
+dependencies {
+    implementation "androidx.core:core-ktx:1.15.0"
+    implementation "androidx.activity:activity-ktx:1.9.3"
+    // Serves assets/index.html from https://appassets.androidplatform.net
+    // so localStorage has a stable, secure origin inside the WebView.
+    implementation "androidx.webkit:webkit:1.12.1"
+}
