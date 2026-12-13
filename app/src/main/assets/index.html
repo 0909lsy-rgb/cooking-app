@@ -231,6 +231,11 @@ img{display:block;max-width:100%}
 .recipe-box{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:17px 20px;margin-bottom:16px}
 .recipe-box .r-label{font-size:13.5px;font-weight:900;color:var(--green);display:block;margin-bottom:5px}
 .recipe-box p{margin:0;font-size:18px;font-weight:700;line-height:1.6}
+.trap-box{display:none;background:var(--chip);border:2px dashed var(--yellow);border-radius:20px;padding:15px 18px;margin-bottom:16px;text-align:left}
+.trap-box.on{display:block;animation:popIn .4s ease}
+.trap-box .t-label{font-size:13.5px;font-weight:900;color:#9a6b12;display:block;margin-bottom:5px}
+@media (prefers-color-scheme:dark){.trap-box .t-label{color:var(--yellow)}}
+.trap-box p{margin:0;font-size:16.5px;font-weight:700;line-height:1.6}
 .rankup-banner{display:none;background:linear-gradient(135deg,var(--yellow),#ff8a3d);color:#3a2703;
   border-radius:20px;padding:18px;text-align:center;margin-bottom:16px;animation:popIn .5s ease}
 .rankup-banner.on{display:block}
@@ -1708,7 +1713,7 @@ body{background:linear-gradient(180deg,#f0d7ba 0,var(--bg) 280px)}
     </div>
 
     <h2 class="section-title display">요리 코스 고르기</h2>
-      <p class="section-sub">총 188개 요리 중 자취생 전용요리 30개는 체험판에서도 전부 무료예요. 한식·중식·양식 정식 버전 팩은 각 50개 코스로, 1단계 요리사자격증 표준요리 20개를 먼저 배우고 2단계 대중 대표 메뉴 30개로 이어져요. 체험판에서는 팩마다 하루 한 번, 코스 순서대로 맛보기 3문제씩 열려요(겨울 시즌 팩 포함 하루 최대 12문제). 맞힌 맛보기 요리는 도감에 그대로 수집돼요.</p>
+      <p class="section-sub">총 188개 요리 중 자취생 전용요리 30개는 체험판에서도 전부 무료예요. 한식·중식·양식 정식 버전 팩은 각 50개 코스로, 1단계 요리사자격증 표준요리 20개를 먼저 배우고 2단계 대중 대표 메뉴 30개로 이어져요. 체험판에서는 팩마다 하루 한 번, 뒤로 갈수록 함정 카드로 어려워지는 맛보기 3문제씩 열려요(겨울 시즌 팩 포함 하루 최대 12문제). 맞힌 맛보기 요리는 도감에 그대로 수집돼요.</p>
       <div class="cat-list" id="cat-list"></div>
 
     <!-- 정식 팩 안내: 시작 화면 맨 아래, 플레이 흐름 밖에서 오늘 맛보기를 안내해요. -->
@@ -1793,8 +1798,8 @@ body{background:linear-gradient(180deg,#f0d7ba 0,var(--bg) 280px)}
     <section class="card" style="margin-top:16px" aria-label="게임 방법">
           <h2 class="display">이렇게 해요</h2>
           <div class="how" style="margin-top:14px">
-            <div class="how-item"><div class="num">1</div><b>과정 보기</b><p>재료부터 조리까지 단계별로 공개돼요</p></div>
-            <div class="how-item"><div class="num">2</div><b>빨리 맞히기</b><p>첫 과정 200점 + 눈썰미 20점, 15초 안이면 속도 보너스까지</p></div>
+            <div class="how-item"><div class="num">1</div><b>과정 보기</b><p>재료부터 조리까지 단계별로 공개돼요. 뒤로 갈수록 어려워져요</p></div>
+            <div class="how-item"><div class="num">2</div><b>함정 피해서 맞히기</b><p>쉬운 답처럼 보이는 함정 카드가 섞여 있어요. 첫 과정 200점 + 눈썰미 20점</p></div>
             <div class="how-item"><div class="num">3</div><b>등급 올리기</b><p>점수를 모아 전설의 요리사가 돼요</p></div>
           </div>
           <p class="sub" style="margin-top:14px">틀려도 혼내지 않아요. 뽀글이가 웃으면서 힌트를 드립니다.</p>
@@ -1844,7 +1849,7 @@ body{background:linear-gradient(180deg,#f0d7ba 0,var(--bg) 280px)}
     </div>
 
     <div class="hint-box" id="hint-box">
-      <span class="h-label">뽀글이의 힌트</span>
+      <span class="h-label">뽀글이의 힌트 · 함정 카드 주의</span>
       <span id="hint-text"></span>
     </div>
 
@@ -1935,6 +1940,10 @@ body{background:linear-gradient(180deg,#f0d7ba 0,var(--bg) 280px)}
     <p class="answer-name" id="fb-dex" style="display:none;color:var(--red)"></p>
     <p class="answer-name" id="fb-answer"></p>
     <div class="points-line" id="fb-points"></div>
+    <div class="trap-box" id="fb-trap">
+      <span class="t-label" id="fb-trap-label">함정 카드 해설</span>
+      <p id="fb-trap-text"></p>
+    </div>
     <div class="mission-banner" id="fb-mission"></div>
     <div class="rankup-banner" id="fb-rankup">
       <div class="ru-title">배지 수여식</div>
@@ -2162,12 +2171,12 @@ h:"재료는 세 가지뿐인데 밥도둑 소리를 들어요.",r:"반숙 계�
 "계란프라이 하나 얹고 김가루 뿌리면 완성!"],
 h:"냉장고 속 신김치가 주인공으로 변신해요.",r:"김치 먼저 볶고 밥 투입, 설탕 반 숟가락이면 신맛이 잡혀요."},
 {n:"참치마요덮밥",t:"밥",s:["캔 하나와 마요네즈, 밥 한 공기를 준비했어요.",
-"캔 속 기름을 쭉 짜내고 살을 으깨요.",
+"캔을 여니 결대로 부서지는 살! 기름을 쭉 짜내고 으깨요.",
 "마요네즈와 간장을 섞어 고소하게 무쳐요.",
 "밥 위에 듬뿍 얹고 김가루와 깨를 뿌리면 완성!"],
 h:"편의점 삼각김밥 속 그 맛, 집에서 산더미로 먹어요.",r:"참치 기름 빼고 마요 2숟가락, 간장 반 숟가락. 양파 다져 넣으면 더 맛있어요."},
-{n:"햄마요덮밥",t:"밥",s:["네모난 햄과 계란, 마요네즈를 꺼냈어요.",
-"햄을 깍둑썰어 노릇하게 굽고 계란은 스크램블 해요.",
+{n:"햄마요덮밥",t:"밥",s:["캔 하나와 마요네즈, 계란, 밥 한 공기를 준비했어요.",
+"캔을 여니 네모난 덩어리! 깍둑썰어 노릇하게 굽고 계란은 스크램블 해요.",
 "밥 위에 햄과 계란을 반반 나눠 얹어요.",
 "마요네즈를 지그재그로 뿌리고 간장 소스를 끼얹으면 완성!"],
 h:"도시락 가게에서 제일 잘 팔리는 그 메뉴예요.",r:"햄 굽고 계란 스크램블, 마요 지그재그가 비주얼의 핵심이에요."},
@@ -2196,9 +2205,9 @@ h:"여름이면 생각나는 새콤매콤 찬 면이에요.",r:"면은 찬물에
 "검은 가루 소스를 넣고 약불에서 볶듯이 비벼요.",
 "계란프라이 얹고 오이채 올리면 완성!"],
 h:"일요일 점심의 주인공, 검은 소스가 반짝여요.",r:"물은 8숟가락만 남기고 볶아야 소스가 진하게 배어요."},
-{n:"카레라이스",t:"밥",s:["감자와 당근, 양파와 노란 가루를 꺼냈어요.",
+{n:"카레라이스",t:"밥",s:["감자와 당근, 양파와 가루 한 봉지를 꺼냈어요.",
 "채소를 큼직하게 썰어 팬에 볶아요.",
-"물을 붓고 감자가 익을 때까지 끓이다가 가루를 풀어요.",
+"물을 붓고 감자가 익을 때까지 끓이다가 노란 가루를 풀어요.",
 "걸쭉해지면 밥 위에 듬뿍 끼얹어 완성!"],
 h:"한 냄비 끓이면 사흘 먹는 자취생의 구원자예요.",r:"채소 볶고 물 붓고, 가루는 불 끄고 풀어야 뭉치지 않아요."},
 {n:"오므라이스",t:"밥",s:["밥과 햄, 채소, 계란 두 개를 준비했어요.",
@@ -2211,17 +2220,17 @@ h:"노란 이불을 덮은 볶음밥, 아이도 어른도 좋아해요.",r:"볶�
 "김 위에 밥을 얇게 펴고 속재료를 줄지어 올려요.",
 "꾹꾹 눌러 돌돌 말고 참기름 발라 썰면 완성!"],
 h:"소풍 도시락의 주인공, 돌돌 마는 손맛이 중요해요.",r:"밥은 얇게, 속은 듬뿍. 말 때는 꾹 눌러야 안 풀려요."},
-{n:"참치주먹밥",t:"밥",s:["밥 한 공기와 캔 하나, 김가루를 꺼냈어요.",
+{n:"참치주먹밥",t:"밥",s:["캔 하나와 마요네즈, 밥 한 공기를 준비했어요.",
 "캔 속 살에 마요네즈를 섞어 속을 만들어요.",
 "밥을 손바닥에 펴고 속을 넣어 동그랗게 뭉쳐요.",
 "김가루를 골고루 묻히면 한입 크기 완성!"],
 h:"손에 쥐고 먹는 동글동글한 밥, 소풍 기분 나요.",r:"밥에 소금·참기름 간하고, 속은 마요 참치로 채우세요."},
-{n:"길거리토스트",t:"간식",s:["식빵 두 장과 양배추, 계란을 준비했어요.",
+{n:"길거리토스트",t:"간식",s:["식빵 두 장과 계란, 채소를 준비했어요.",
 "양배추를 채 썰어 계란과 섞어 부쳐요.",
 "버터 바른 팬에 식빵을 노릇하게 구워요.",
 "계란채소전을 끼우고 설탕과 케첩을 뿌리면 완성!"],
 h:"시장 골목에서 줄 서서 먹는 달콤한 그 맛이에요.",r:"양배추 계란전 + 설탕 한 꼬집이 길거리 맛의 비밀이에요."},
-{n:"계란샌드위치",t:"간식",s:["식빵과 삶은 계란 세 개, 마요네즈를 꺼냈어요.",
+{n:"계란샌드위치",t:"간식",s:["식빵과 계란 세 개, 마요네즈를 꺼냈어요.",
 "삶은 계란을 포크로 으깨고 마요네즈와 섞어요.",
 "식빵에 속을 두툼하게 바르고 맞붙여요.",
 "가장자리를 자르고 반으로 썰면 카페 비주얼 완성!"],
@@ -2370,9 +2379,9 @@ chinese:[
 {n:"난자완스",t:"고기",s:["다진 고기와 청경채, 버섯을 준비해요.","고기를 둥글게 빚어 튀겨요.","간장 소스에 채소와 함께 졸여요.","청경채를 둘러 담으면 완성!"],h:"둥근 고기 완자를 소스에 졸인 요리예요.",r:"완자는 튀긴 뒤 졸여야 모양이 안 무너져요."},
 {n:"어향가지",t:"채소",s:["가지와 다진 고기, 두반장을 준비해요.","가지를 튀기거나 구워요.","매콤새콤한 소스에 볶아요.","대파를 얹으면 완성!"],h:"가지가 고기처럼 맛있어지는 요리예요.",r:"가지는 소금을 뿌려 수분을 빼세요."},
 {n:"울면",t:"면",s:["중화면과 해물, 계란, 전분을 준비해요.","해물 육수를 끓여요.","전분물로 걸쭉하게 만들고 계란을 풀어요.","삶은 면에 부으면 완성!"],h:"걸쭉한 국물이 특징인 부드러운 면 요리예요.",r:"전분물은 조금씩 넣으며 농도를 맞추세요."},
-{n:"칠리새우",t:"해물",s:["큰 새우와 칠리 소스, 마늘을 준비해요.","새우를 바삭하게 튀겨요.","매콤달콤한 소스를 끓여요.","튀긴 새우를 소스에 버무리면 완성!"],h:"매콤달콤한 소스의 새우튀김이에요.",r:"소스를 졸여 코팅하듯 버무리세요."},
+{n:"칠리새우",t:"해물",s:["큰 새우와 마늘, 고추를 준비해요.","새우를 바삭하게 튀겨요.","매콤달콤한 소스를 끓여요.","튀긴 새우를 소스에 버무리면 완성!"],h:"매콤달콤한 소스의 새우튀김이에요.",r:"소스를 졸여 코팅하듯 버무리세요."},
 {n:"유린기",t:"고기",s:["닭다리살과 양상추, 청양고추를 준비해요.","닭에 전분 옷을 입혀 바삭하게 튀겨요.","새콤한 간장 소스를 만들어요.","양상추 위에 닭을 얹고 소스를 부으면 완성!"],h:"바삭한 닭튀김에 새콤한 소스를 붓는 요리예요.",r:"소스는 먹기 직전에 부어야 바삭함이 살아요."},
-{n:"크림새우",t:"해물",s:["큰 새우와 마요네즈, 레몬을 준비해요.","새우에 튀김옷을 입혀 바삭하게 튀겨요.","달콤한 크림 소스를 만들어요.","소스에 버무려 담으면 완성!"],h:"달콤하고 고소해서 아이들이 좋아하는 새우 요리예요.",r:"새우는 등을 갈라 펴야 모양이 예쁘게 튀겨져요."},
+{n:"크림새우",t:"해물",s:["큰 새우와 레몬을 준비해요.","새우에 튀김옷을 입혀 바삭하게 튀겨요.","달콤한 크림 소스를 만들어요.","소스에 버무려 담으면 완성!"],h:"달콤하고 고소해서 아이들이 좋아하는 새우 요리예요.",r:"새우는 등을 갈라 펴야 모양이 예쁘게 튀겨져요."},
 {n:"물만두",t:"간식",s:["얇은 만두피와 다진 고기, 부추를 준비해요.","속을 넣어 작게 빚어요.","끓는 물에 삶아 떠오르면 건져요.","초간장을 곁들이면 완성!"],h:"부드럽게 삶아 먹는 한입 만두예요.",r:"찬물을 한 번 부어 다시 끓이면 속까지 익어요."},
 {n:"간짜장",t:"면",s:["중화면과 춘장, 돼지고기, 양파를 큼직하게 준비해요.","춘장을 기름에 볶아 구수한 향을 내요.","고기와 양파를 센 불에 볶아 소스를 따로 만들어요.","삶은 면에 소스를 부어 비비면 완성!"],h:"소스를 따로 주는, 물기 없이 볶은 짜장이에요.",r:"양파를 큼직하게 썰어야 아삭한 식감이 살아요."},
 {n:"쟁반짜장",t:"면",s:["중화면과 해물, 채소, 춘장을 준비해요.","해물과 채소를 센 불에 볶아요.","면을 넣고 소스와 함께 볶아요.","넓은 쟁반에 담으면 완성!"],h:"2인분부터 주문하는, 볶아서 내는 짜장이에요.",r:"면과 소스를 함께 볶아야 맛이 배어요."},
@@ -2440,7 +2449,7 @@ western:[
 {n:"에그베네딕트",t:"계란",s:["머핀과 햄, 계란, 홀랜다이즈 소스를 준비해요.","계란을 수란으로 만들어요.","머핀 위에 햄과 수란을 얹어요.","소스를 끼얹으면 완성!"],h:"브런치 카페 대표 메뉴예요.",r:"수란은 식초 넣은 물에서 만드세요."},
 {n:"클램차우더",t:"국물",s:["조개와 감자, 생크림을 준비해요.","채소를 볶고 육수를 부어요.","감자가 익으면 조개와 크림을 넣어요.","파슬리를 뿌리면 완성!"],h:"걸쭉하고 고소한 조개 수프예요.",r:"조개는 마지막에 넣어야 질기지 않아요."},
 {n:"로제파스타",t:"면",s:["파스타 면과 토마토소스, 생크림을 준비해요.","소스에 크림을 섞어 분홍빛으로 만들어요.","삶은 면을 넣어 버무려요.","치즈를 뿌리면 완성!"],h:"토마토와 크림이 만나 분홍빛이 되는 파스타예요.",r:"크림 비율로 색과 맛의 진하기를 조절하세요."},
-{n:"투움바파스타",t:"면",s:["파스타 면과 새우, 크림, 고춧가루를 준비해요.","새우와 마늘을 볶아요.","매콤한 크림 소스를 만들어요.","면을 넣어 버무리면 완성!"],h:"매콤한 크림 소스가 특징인 파스타예요.",r:"고춧가루 양으로 매운맛을 조절하세요."},
+{n:"투움바파스타",t:"면",s:["파스타 면과 새우, 크림을 준비해요.","새우와 마늘을 볶아요.","매콤한 크림 소스를 만들어요.","면을 넣어 버무리면 완성!"],h:"매콤한 크림 소스가 특징인 파스타예요.",r:"고춧가루 양으로 매운맛을 조절하세요."},
 {n:"페퍼로니피자",t:"간식",s:["도우와 토마토소스, 치즈, 페퍼로니를 준비해요.","도우를 둥글게 펴서 가장자리를 살려요.","소스와 치즈, 페퍼로니를 올려요.","뜨거운 오븐에서 치즈가 녹을 때까지 구우면 완성!"],h:"동그란 소시지가 가득 올라간 피자예요.",r:"페퍼로니는 겹치지 않게 올려야 바삭해져요."},
 {n:"고르곤졸라피자",t:"간식",s:["도우와 고르곤졸라 치즈, 꿀을 준비해요.","도우를 얇게 펴요.","치즈를 골고루 올려 구워요.","꿀을 찍어 먹으면 완성!"],h:"꿀 찍어 먹는 치즈 피자예요.",r:"꿀은 구운 뒤 곁들여야 향이 살아요."},
 {n:"치즈버거",t:"간식",s:["번과 소고기 패티, 치즈를 준비해요.","패티를 구워요.","뜨거운 패티 위에 치즈를 올려 녹여요.","빵에 끼우면 완성!"],h:"녹은 치즈가 흘러내리는 버거예요.",r:"치즈는 패티가 뜨거울 때 올려야 잘 녹아요."},
@@ -2452,7 +2461,7 @@ western:[
 {n:"치킨너겟",t:"간식",s:["다진 닭고기와 빵가루를 준비해요.","고기를 한입 크기로 빚어요.","튀김옷을 입혀 노릇하게 튀겨요.","소스를 곁들이면 완성!"],h:"아이들이 좋아하는 한입 치킨이에요.",r:"반죽을 차게 식히면 모양 잡기가 쉬워요."},
 {n:"버팔로윙",t:"고기",s:["닭날개와 핫소스, 버터를 준비해요.","날개를 바삭하게 튀기거나 구워요.","핫소스와 버터를 녹여 소스를 만들어요.","소스에 버무리면 완성!"],h:"매콤새콤한 소스의 닭날개 요리예요.",r:"소스는 버터 비율로 맵기를 조절하세요."},
 {n:"바비큐립",t:"고기",s:["돼지갈비와 바비큐 소스를 준비해요.","갈비에 양념을 발라 재워요.","오븐에서 천천히 구워요.","소스를 발라 윤기 내면 완성!"],h:"뼈째 뜯어 먹는 달콤한 갈비 요리예요.",r:"낮은 온도에서 오래 구워야 부드러워져요."},
-{n:"하이라이스",t:"밥",s:["소고기와 양파, 버섯, 데미글라스 소스를 준비해요.","소고기와 양파를 볶아 단맛을 내요.","소스를 붓고 졸여요.","밥 위에 소스를 듬뿍 얹으면 완성!"],h:"카레와 비슷하지만 갈색 소스의 밥 요리예요.",r:"양파를 오래 볶으면 단맛이 깊어져요."},
+{n:"하이라이스",t:"밥",s:["소고기와 양파, 버섯, 소스 한 봉지를 준비해요.","소고기와 양파를 볶아 단맛을 내요.","갈색 소스를 붓고 졸여요.","밥 위에 소스를 듬뿍 얹으면 완성!"],h:"카레와 비슷하지만 갈색 소스의 밥 요리예요.",r:"양파를 오래 볶으면 단맛이 깊어져요."},
 {n:"카프레제샐러드",t:"채소",s:["토마토와 모차렐라 치즈, 바질을 준비해요.","토마토와 치즈를 동그랗게 썰어요.","번갈아 겹쳐 접시에 담아요.","올리브오일과 발사믹을 뿌리면 완성!"],h:"빨강·하양·초록, 이탈리아 국기 색 샐러드예요.",r:"치즈와 토마토 두께를 맞추면 보기 좋아요."},
 {n:"에그인헬",t:"계란",s:["토마토소스와 계란, 양파, 파프리카를 준비해요.","채소를 볶고 토마토소스를 끓여요.","계란을 깨 넣어 익혀요.","빵을 찍어 먹으면 완성!"],h:"매콤한 토마토소스에 계란이 빠진 요리예요.",r:"계란은 뚜껑 덮고 반숙으로 익히세요."},
 {n:"와플",t:"간식",s:["밀가루 반죽과 계란, 우유를 준비해요.","반죽을 섞어 10분 쉬게 해요.","와플 틀에 부어 노릇하게 구워요.","생크림과 과일을 얹으면 완성!"],h:"격자무늬가 새겨진 바삭한 디저트예요.",r:"틀을 충분히 달궈야 바삭하게 구워져요."}
@@ -2463,7 +2472,7 @@ season:[
 {n:"어묵탕",t:"국물",s:["꼬치 어묵과 무, 대파를 준비해요.","멸치 육수에 무를 넣고 끓여요.","어묵 꼬치를 넣어 국물을 우려요.","간장과 청양고추를 곁들이면 완성!"],h:"포장마차에서 컵에 국물까지 마시는 그 음식이에요.",r:"무를 먼저 끓여야 국물이 시원해져요."},
 {n:"군고구마",t:"간식",s:["고구마를 씻어 물기를 닦아요.","껍질에 포크로 구멍을 내요.","오븐이나 에어프라이어에 오래 구워요.","꿀이 배어 나오면 완성!"],h:"호호 불어 먹는 겨울 대표 간식이에요.",r:"낮은 온도에서 오래 구워야 꿀이 배어요."},
 {n:"호빵",t:"간식",s:["냉동 찐빵과 찜기를 준비해요.","찜기에 물을 붓고 끓여요.","빵을 올려 김으로 쪄요.","속이 뜨거워지면 완성!"],h:"편의점 찜기에서 김 모락모락 나는 그 빵이에요.",r:"전자레인지보다 찜기가 촉촉해요."},
-{n:"떡국떡볶이",t:"간식",s:["떡국떡과 어묵, 고추장을 준비해요.","떡을 물에 불려요.","고추장 소스에 떡과 어묵을 볶아요.","소스가 걸쭉해지면 완성!"],h:"납작한 떡으로 만드는 매콤한 분식이에요.",r:"떡국떡은 빨리 익으니 소스를 먼저 만드세요."},
+{n:"떡국떡볶이",t:"간식",s:["납작한 떡과 어묵, 고추장을 준비했어요.","떡을 물에 불려요.","고추장 소스에 떡과 어묵을 볶아요.","소스가 걸쭉해지면 완성!"],h:"납작한 떡으로 만드는 매콤한 분식이에요.",r:"떡국떡은 빨리 익으니 소스를 먼저 만드세요."},
 {n:"식혜",t:"간식",s:["엿기름과 밥, 설탕을 준비해요.","엿기름 물에 밥을 삭혀요.","밥알이 동동 뜨면 끓여요.","차갑게 식히면 완성!"],h:"명절에 마시는 달콤한 전통 음료예요.",r:"삭히는 온도를 일정하게 유지하는 게 핵심이에요."},
 {n:"수정과",t:"간식",s:["계피와 생강, 곶감을 준비해요.","계피와 생강을 따로 끓여요.","두 물을 섞어 설탕으로 간해요.","곶감과 잣을 띄우면 완성!"],h:"계피 향이 코를 찡하게 하는 전통 음료예요.",r:"계피와 생강은 따로 끓여야 맛이 맑아요."}
 ]
@@ -2478,7 +2487,7 @@ var MC={
   step:[
     ["오호, 재료부터 심상치 않은데요?","냉장고 문이 열렸습니다. 이 조합, 어디서 본 듯한데요?",
      "재료 공개! 벌써 감이 오시는 분 계신가요?","이 재료들, 한 접시에 모이면 무슨 일이 벌어질까요?",
-     "장바구니 공개! 눈썰미 테스트 시작합니다."],
+     "장바구니 공개! 눈썰미 테스트 시작합니다.","재료만 보고 바로 고르면 함정 카드에 걸릴 수 있어요!"],
     ["칼질 소리, 리듬이 좋습니다!","탁탁탁, 손질이 척척 진행됩니다!",
      "썰고 다지고, 이제 모양이 잡혀가네요!","손이 빠르네요. 자취 고수의 향기가 납니다!",
      "도마 위에서 재료들이 줄을 서기 시작했어요."],
@@ -2554,7 +2563,7 @@ function collectedIn(id,stage){
 var S={
   total:0, rounds:0, correctTotal:0, bestStreak:0,
   queue:[], qIndex:0, mode:"round", todayDate:"", todayDone:false, todayAttempted:false, todayBonusEligible:false, stamped:false, stampDates:[], resetArm:0,
-  dish:null, step:0, wrongCount:0, hintStage:0, hintPaid:0, streak:0,
+  dish:null, step:0, wrongCount:0, hintStage:0, hintPaid:0, streak:0, trapName:null, trapPicked:false,
   roundScore:0, roundCorrect:0, roundBest:0, missed:[], locked:false, sound:true,
   roundFirst:0, roundComeback:0, roundFast:0, roundBestStep:99,
   saved:[], versus:null, collected:[], lastNewDex:false,
@@ -3123,7 +3132,7 @@ function trialUsedToday(c){return S.trialUsed[c.id]===dateKey();}
 function openPack(c){
   S.currentPack=c;
   $("pack-title").textContent=c.name;
-  $("pack-sub").textContent=c.sub||"정식 버전 팩 · 웹 체험판에서는 하루 한 번, 코스 순서대로 맛보기 3문제를 풀어보세요";
+  $("pack-sub").textContent=c.sub||"정식 버전 팩 · 웹 체험판에서는 하루 한 번, 뒤로 갈수록 어려워지는 맛보기 3문제를 풀어보세요";
   var pool=PACK_DISHES[c.id],stdN=STANDARD_COUNT[c.id]||0;
   function chip(d){
     var m=dishMeta(d);
@@ -3167,13 +3176,32 @@ function openPack(c){
   beep([392,330],.18);
 }
 
-/* 맛보기 3문제는 코스 순서대로예요: 아직 도감에 없는 요리부터, 어제 맛본 문제는 건너뛰어요. */
+/* 맛보기 3문제도 뒤로 갈수록 어려워져요: 아직 도감에 없는 요리부터 고르되,
+   첫 문제는 코스 앞쪽에서 가볍게, 마지막은 함정 카드·의외인 정답 쪽에서 골라요.
+   어제 맛본 문제는 건너뛰어요. */
 function nextTrialSet(c){
   var pool=PACK_DISHES[c.id],last=S.trialLast[c.id]||[];
   var ordered=pool.filter(function(d){return S.collected.indexOf(d.n)<0;})
     .concat(pool.filter(function(d){return S.collected.indexOf(d.n)>=0;}));
   var fresh=ordered.filter(function(d){return last.indexOf(d.n)<0;});
-  return (fresh.length>=3?fresh:ordered).slice(0,3);
+  var candidates=fresh.length>=3?fresh:ordered;
+  if(candidates.length<=3)return candidates.slice();
+  function scored(list,offset,jitter){
+    return list.map(function(d,i){
+      return {d:d,s:dishDifficulty(d)-(offset+i)*0.12+Math.random()*jitter};
+    });
+  }
+  var easy=scored(candidates.slice(0,5),0,3)
+    .sort(function(a,b){return a.s-b.s;})[0].d;
+  /* 마지막 문제는 코스 앞쪽 후보 안에서 골라요. 표준요리 코스를 건너뛰지 않으면서
+     함정·의외인 정답이 뒤에 오게요. 상위 후보 중 하나를 골라 매번 같지 않게 해요. */
+  var rest=scored(candidates.filter(function(d){return d!==easy;}).slice(0,18),1,2.5);
+  var hardTop=rest.slice().sort(function(a,b){return b.s-a.s;}).slice(0,3);
+  var hard=hardTop[Math.floor(Math.random()*hardTop.length)];
+  var midTarget=(dishDifficulty(easy)+hard.s)/2;
+  var medium=rest.filter(function(o){return o.d!==hard.d;})
+    .sort(function(a,b){return Math.abs(a.s-midTarget)-Math.abs(b.s-midTarget);})[0];
+  return [easy,medium.d,hard.d];
 }
 function renderPackPreview(c){
   var box=$("pack-preview"),pool=PACK_DISHES[c.id];
@@ -3184,7 +3212,7 @@ function renderPackPreview(c){
   box.innerHTML='<div class="recipe-box"><span class="r-label">'
     +(trialUsedToday(c)?"내일 맛보기 예고":"오늘 맛보기 예고")+" · "+m.stageLabel+" · 첫 과정만 살짝 공개</span>"
     +"<p>"+dish.s[0]+"</p>"
-    +'<p style="font-size:15px;color:var(--sub);margin-top:8px">맛보기에서는 과정이 하나씩 공개되고, 빨리 맞히면 속도 보너스도 붙어요. 맞히면 도감에 수집돼요.</p></div>';
+    +'<p style="font-size:15px;color:var(--sub);margin-top:8px">맛보기 3문제는 뒤로 갈수록 어려워져요. 마지막엔 함정 카드와 의외인 정답이 기다리고, 맞히면 도감에 수집돼요.</p></div>';
 }
 
 
@@ -3402,7 +3430,39 @@ function soloQueue(count){
   var ordered=uncollected.concat(collected);
   var fresh=ordered.filter(function(d){return recent.indexOf(d.n)<0;});
   var stale=ordered.filter(function(d){return recent.indexOf(d.n)>=0;});
-  return fresh.concat(stale).slice(0,count);
+  /* 체험판 한 판도 뒤로 갈수록 어려워져요. 후보를 넉넉히 뽑아 난이도 순으로
+     세운 뒤, 앞쪽은 쉬운 문제, 마지막은 함정 카드·의외인 정답으로 배치해요. */
+  var candidates=fresh.length>=count?fresh:fresh.concat(stale);
+  var window=candidates.slice(0,Math.min(candidates.length,Math.max(count+5,count*3)));
+  var ranked=window.map(function(d){
+    return {d:d,s:dishDifficulty(d)+Math.random()*2.5};
+  }).sort(function(a,b){return a.s-b.s;});
+  if(count<=1){
+    /* 딱 한 문제는 너무 쉽지 않게, 약간 어려운 쪽에서 골라요. */
+    return [ranked[Math.min(ranked.length-1,Math.floor(ranked.length*0.65))].d];
+  }
+  var queue=[],used={};
+  for(var i=0;i<count;i++){
+    var pickIdx=-1;
+    if(i===count-1){
+      /* 마지막은 가장 어려운 후보들 중에서 골라요. 매번 같은 요리가 되지 않게요. */
+      var topIdx=[];
+      for(var j=ranked.length-1;j>=0&&topIdx.length<3;j--){
+        if(!used[ranked[j].d.n])topIdx.push(j);
+      }
+      pickIdx=topIdx[Math.floor(Math.random()*topIdx.length)];
+    }else{
+      var target=i/(count-1),best=1e9;
+      for(var k=0;k<ranked.length;k++){
+        if(used[ranked[k].d.n])continue;
+        var dist=Math.abs(k/(ranked.length-1)-target)+Math.random()*0.08;
+        if(dist<best){best=dist;pickIdx=k;}
+      }
+    }
+    used[ranked[pickIdx].d.n]=true;
+    queue.push(ranked[pickIdx].d);
+  }
+  return queue;
 }
 function startRound(mode,customQueue,opts){
   if($("screen-game").classList.contains("on"))return;
@@ -3433,21 +3493,230 @@ function currentPoints(){
   var p=POINTS[S.step]-S.wrongCount*30-S.hintPaid*15;
   return Math.max(15,Math.round(Math.max(30,p)*repeatFactor()));
 }
+
+/* ================= 함정 카드 =================
+   보기에는 쉬운 답처럼 보이는 오답을 한 장 심어요. 캔+마요네즈면 참치마요가
+   먼저 떠오르지만, 캔 속에서 네모난 햄이 나오면 정답은 햄마요인 식이에요.
+   [함정 보기, 힌트 1단계 단서, 정답 공개 때 해설]
+   단서는 함정 이름을 말하지 않고, 해설은 왜 헷갈렸는지 짧게 알려줘요.
+   여기에 없는 요리는 재료·이름이 가장 비슷한 보기를 자동으로 함정으로 심어요. */
+var TRAPS={
+"햄마요덮밥":["참치마요덮밥","캔과 마요네즈만 보고 고르면 함정! 캔 속에서 나온 모양을 보세요.","캔+마요+밥이면 참치마요가 먼저 떠오르죠. 하지만 이번 캔에선 네모난 햄이 나와 구워졌고, 마요네즈는 마지막 지그재그였어요."],
+"참치마요덮밥":["햄마요덮밥","캔 속 재료가 결대로 으깨지는지, 네모나게 구워지는지 보세요.","똑같이 캔+마요+밥이라 햄마요와 헷갈려요. 결대로 부서지는 살을 으깨 무쳤다면 참치 쪽이에요."],
+"참치주먹밥":["참치마요덮밥","밥 위에 얹는지, 손으로 뭉치는지 보세요.","재료가 같아서 덮밥처럼 보여요. 속을 넣어 동그랗게 뭉치고 김가루를 묻힌 게 결정 단서예요."],
+"참치김밥":["김밥","속재료에 캔이 들어갔는지 보세요.","돌돌 마는 과정은 똑같아요. 캔 속재료가 줄지어 올라간 게 이 요리의 표시예요."],
+"김밥":["참치김밥","속재료가 여러 가지인지, 캔 하나가 주인공인지 보세요.","단무지·시금치·계란이 골고루 들어간 기본형이에요. 캔이 없으면 쉬운 답이 함정이에요."],
+"라면":["비빔면","봉지만 보고 고르면 함정! 국물에 끓이는지, 찬물에 헹구는지 보세요.","봉지 면은 다 비슷해 보여요. 스프를 푼 국물에 면을 끓인 게 결정 단서예요."],
+"비빔면":["쫄면","면을 찬물에 헹궈 비비는 건 같아요. 오이와 계란이 올라가는지 보세요.","새콤매콤하게 비비는 면이라 헷갈려요. 오이채와 반숙 계란이 표시예요."],
+"짜장라면":["짜장면","검은 소스를 가루로 비비는지, 춘장을 볶아 만드는지 보세요.","검은 면이라 중화요리처럼 보여요. 봉지 면에 가루 소스를 볶듯 비빈 게 단서예요."],
+"짜장면":["간짜장","소스를 면에 얹어 내는지, 따로 볶아 주는지 보세요.","재료는 거의 같아요. 소스와 면을 한 그릇에 얹어 낸 기본형이에요."],
+"간짜장":["짜장면","양파가 큼직하고 소스가 따로 볶아지는지 보세요.","물기 없이 센 불에 볶은 소스가 표시예요. 기본형으로 고르면 함정이에요."],
+"쟁반짜장":["간짜장","면과 소스를 함께 볶는지, 소스만 따로 볶는지 보세요.","넓은 쟁반에 볶아 담은 게 결정 단서예요."],
+"짬뽕":["백짬뽕","국물 색을 보세요. 고춧가루로 얼큰한지, 맑은지요.","해물 국물 면은 다 비슷해요. 얼큰한 빨간 국물이 표시예요."],
+"백짬뽕":["짬뽕","고춧가루 없이 맑은 국물인지 보세요.","짬뽕 하면 빨간 국물이 떠오르죠. 맑고 시원한 국물이 함정을 피하는 단서예요."],
+"볶음짬뽕":["짬뽕","국물이 있는지, 면을 볶아냈는지 보세요.","이름에 국물 요리가 들어 있지만 국물 없이 볶은 버전이에요."],
+"간장계란밥":["오므라이스","밥을 볶았는지, 그냥 밥 위에 계란을 얹었는지 보세요.","계란+밥 조합이라 헷갈려요. 볶지 않고 간장을 둘러 비비는 게 단서예요."],
+"김치볶음밥":["오므라이스","볶음밥 양념이 케첩인지, 김치인지 보세요.","볶음밥에 계란이 올라가는 건 같아요. 신김치를 먼저 볶은 게 표시예요."],
+"오므라이스":["김치볶음밥","볶음밥 위에 계란을 얹는지, 이불처럼 덮는지 보세요.","케첩 볶음밥을 노란 계란 이불로 덮은 게 결정 단서예요."],
+"계란말이":["계란찜","계란을 돌돌 마는지, 몽글하게 부풀리는지 보세요.","계란 반찬이라 헷갈려요. 얇게 붓고 말기를 반복한 게 표시예요."],
+"계란찜":["계란말이","뚝배기에서 부풀어 오르는지 보세요.","말지 않고 약불에서 저어 몽글하게 부풀린 게 단서예요."],
+"오믈렛":["계란말이","계란을 반으로 접는지, 돌돌 마는지 보세요.","노란 계란 요리라 비슷해요. 부드럽게 접은 모양이 표시예요."],
+"참치김치찌개":["부대찌개","라면사리와 햄이 빙 둘러 있는지, 두부를 넣고 끓이는지 보세요.","김치 국물이라 헷갈려요. 캔 속 살과 두부가 들어간 게 단서예요."],
+"부대찌개":["참치김치찌개","햄·소시지와 라면사리가 들어가는지 보세요.","김치가 들어가도 주인공은 햄과 사리예요. 치즈 한 장이 마무리 표시예요."],
+"김치찌개":["김치찜","김치를 썰어 국물에 끓이는지, 통째로 깔고 찌는지 보세요.","재료가 비슷해요. 국물이 자작한 찌개 쪽이 정답이에요."],
+"김치찜":["김치찌개","묵은지를 길게 깔고 오래 찌는지 보세요.","찌개처럼 보여도 김치를 찢어 고기에 싸 먹는 찜이에요."],
+"된장찌개":["청국장찌개","된장을 푸는지, 청국장을 넣는지 보세요.","구수한 찌개라 헷갈려요. 된장을 체에 풀어 끓인 게 단서예요."],
+"청국장찌개":["된장찌개","냄새가 강한 콩 재료가 들어가는지 보세요.","된장찌개와 비슷하지만 청국장을 풀어 넣은 게 표시예요."],
+"순두부찌개":["된장찌개","두부가 몽글한 순두부인지, 네모난 두부인지 보세요.","고추기름에 바지락과 순두부를 넣은 얼큰한 쪽이에요."],
+"떡볶이":["떡국떡볶이","떡 모양을 보세요. 말랑한 가래떡인지, 납작한 떡인지요.","소스는 같아 보여요. 길고 말랑한 떡이 기본형 표시예요."],
+"떡국떡볶이":["떡볶이","떡이 납작한지 보세요.","떡볶이 소스라 쉬운 답이 떠오르죠. 납작한 떡이 함정을 가르는 단서예요."],
+"카레라이스":["하이라이스","가루 색을 보세요. 노란색인지, 갈색 소스인지요.","밥에 소스를 얹는 건 같아요. 노란 가루를 푼 게 표시예요."],
+"하이라이스":["카레라이스","소스가 갈색인지 보세요.","카레와 비슷하게 생겼지만 갈색 소스를 졸인 밥 요리예요."],
+"길거리토스트":["계란샌드위치","계란을 채소와 부쳐 끼우는지, 삶아 으깨 바르는지 보세요.","식빵+계란이라 헷갈려요. 양배추 계란전에 설탕·케첩이 표시예요."],
+"계란샌드위치":["길거리토스트","삶은 계란을 으깨 속을 만드는지 보세요.","토스트처럼 보여도 부드러운 속을 두툼하게 바른 샌드위치예요."],
+"프렌치토스트":["길거리토스트","빵을 계란물에 적셔 굽는지, 속을 끼우는지 보세요.","달콤한 토스트라 헷갈려요. 계란물에 적신 빵 자체가 주인공이에요."],
+"만둣국":["떡국","육수에 동동 뜨는 주인공이 만두인지, 떡인지 보세요.","맑은 국물이라 비슷해요. 만두가 떠오르면 다 익은 신호예요."],
+"떡국":["만둣국","떡이 동동 떠오르는지, 지단과 김가루가 올라가는지 보세요.","국물에 뜨는 건 같아요. 떡과 계란 지단이 표시예요."],
+"콩나물국":["콩나물국밥","밥을 말았는지, 국만 끓였는지 보세요.","시원한 국물이라 헷갈려요. 밥 없이 국만 낸 게 단서예요."],
+"콩나물국밥":["콩나물국","뚝배기에 밥을 말고 수란이 올라가는지 보세요.","국처럼 보여도 밥까지 말아 먹는 한 그릇이에요."],
+"소고기미역국":["육개장","초록 재료를 볶아 끓이는지, 고기를 찢어 얼큰하게 끓이는지 보세요.","소고기 국이라 헷갈려요. 미역을 참기름에 볶은 게 표시예요."],
+"두부조림":["감자조림","주인공을 구워 양념에 졸이는지 보세요.","간장 양념에 졸이는 반찬이라 헷갈려요. 도톰한 두부를 먼저 구운 게 표시예요."],
+"감자조림":["두부조림","깍둑썬 재료를 윤기 나게 졸이는지 보세요.","조림 반찬은 비슷해요. 전분을 빼고 졸인 감자가 단서예요."],
+"어묵볶음":["소시지야채볶음","양념이 간장인지, 케첩인지 보세요.","도시락 반찬이라 헷갈려요. 달콤짭짤한 간장 윤기가 표시예요."],
+"소시지야채볶음":["어묵볶음","칼집 낸 재료가 꽃처럼 벌어지는지 보세요.","볶음 반찬은 비슷해요. 케첩 소스와 벌어진 칼집이 단서예요."],
+"알리오올리오":["크림파스타","소스가 마늘 오일인지, 크림인지 보세요.","파스타라 헷갈려요. 오일에 마늘 향을 낸 담백한 쪽이에요."],
+"봉골레파스타":["알리오올리오","조개 국물이 소스가 되는지 보세요.","마늘 오일 파스타와 비슷해요. 바지락 입이 벌어진 게 표시예요."],
+"크림파스타":["로제파스타","소스가 하얀 크림인지, 분홍빛인지 보세요.","꾸덕한 파스타라 헷갈려요. 토마토 없이 크림만 졸인 게 단서예요."],
+"로제파스타":["투움바파스타","분홍빛이 토마토+크림인지, 매콤한 크림인지 보세요.","색이 비슷해요. 토마토와 크림이 만난 분홍빛이 표시예요."],
+"투움바파스타":["로제파스타","크림 소스가 매콤한지 보세요.","분홍빛 크림이라 헷갈려요. 매운맛이 결정 단서예요."],
+"토마토파스타":["볼로네제파스타","소스에 다진 고기가 듬뿍 들어갔는지 보세요.","빨간 파스타라 헷갈려요. 고기 없이 토마토 소스만 쓴 기본형이에요."],
+"볼로네제파스타":["토마토파스타","고기 소스를 오래 졸였는지 보세요.","토마토 파스타처럼 보여도 다진 고기가 주인공이에요."],
+"김치전":["해물파전","반죽 속 주인공이 김치인지, 쪽파와 해물인지 보세요.","바삭한 부침개라 헷갈려요. 신김치를 잘게 썰어 넣은 게 표시예요."],
+"해물파전":["김치전","쪽파를 깔고 해물을 올리는지 보세요.","부침개는 비슷해요. 쪽파와 오징어·새우가 단서예요."],
+"콘치즈":["맥앤치즈","치즈 아래 주인공이 옥수수인지, 마카로니인지 보세요.","치즈가 쭉 늘어나는 건 같아요. 옥수수 캔이 표시예요."],
+"맥앤치즈":["콘치즈","마카로니를 삶아 치즈 소스에 섞는지 보세요.","치즈 요리라 헷갈려요. 면이 들어간 게 결정 단서예요."],
+"감자수제비":["들깨수제비","국물에 들깨가루를 풀었는지 보세요.","반죽을 뜯어 넣는 건 같아요. 맑은 멸치 육수 쪽이 정답이에요."],
+"들깨수제비":["감자수제비","고소한 가루를 마지막에 푸는지 보세요.","수제비는 비슷해요. 들깨가루 국물이 표시예요."],
+"뇨끼":["감자수제비","감자 반죽을 삶아 소스에 버무리는지, 국물에 넣는지 보세요.","쫀득한 반죽이라 헷갈려요. 크림 소스에 버무린 이탈리아식이에요."],
+"잔치국수":["칼국수","면을 삶아 헹궈 육수를 붓는지, 육수에 바로 끓이는지 보세요.","맑은 국수라 헷갈려요. 소면을 헹궈 고명을 얹은 게 단서예요."],
+"칼국수":["잔치국수","반죽을 밀어 칼로 썰어 면을 만드는지 보세요.","국수는 비슷해요. 칼로 썬 면이 이름의 단서예요."],
+"비빔국수":["쫄면","면발이 소면인지, 유난히 쫄깃한지 보세요.","매콤하게 비비는 면이라 헷갈려요. 소면과 김치가 표시예요."],
+"쫄면":["비빔국수","콩나물·양배추와 비비는지 보세요.","비빔면과 비슷해요. 탱글한 면발과 채소가 단서예요."],
+"냉면":["막국수","메밀면인지, 차가운 육수에 말았는지 보세요.","차가운 면이라 헷갈려요. 육수와 식초·겨자가 표시예요."],
+"막국수":["냉면","김가루와 깨를 듬뿍 뿌리는지 보세요.","메밀면이라 비슷해요. 강원도식 메밀 향이 단서예요."],
+"콩국수":["냉면","국물이 진한 콩물인지, 맑은 육수인지 보세요.","차가운 국수라 헷갈려요. 곱게 간 콩 국물이 표시예요."],
+"불고기":["제육볶음","양념이 달콤한 간장인지, 매콤한 고추장인지 보세요.","고기 볶음이라 헷갈려요. 간장 양념에 재운 소고기가 단서예요."],
+"제육볶음":["불고기","고추장 양념으로 매콤하게 볶는지 보세요.","볶은 고기는 비슷해요. 매콤한 돼지고기가 표시예요."],
+"닭갈비":["닭볶음탕","큰 팬에 채소와 볶는지, 국물에 졸이는지 보세요.","매콤한 닭 요리라 헷갈려요. 양배추·떡과 볶은 게 단서예요."],
+"닭볶음탕":["닭갈비","감자와 함께 국물에 졸이는지 보세요.","닭갈비처럼 보여도 걸쭉한 국물이 있는 쪽이에요."],
+"보쌈":["족발","삶은 고기를 김치에 싸 먹는지, 껍질째 썰어 먹는지 보세요.","돼지고기 삶은 요리라 헷갈려요. 얇게 썬 수육과 쌈이 표시예요."],
+"족발":["보쌈","껍질이 쫄깃하고 간장 양념에 삶았는지 보세요.","수육과 비슷해요. 윤기 나는 껍질이 결정 단서예요."],
+"삼겹살구이":["돼지갈비구이","양념 없이 구워 쌈 싸 먹는지 보세요.","돼지고기 구이라 헷갈려요. 두툼한 고기를 그대로 구운 게 단서예요."],
+"돼지갈비구이":["삼겹살구이","달콤한 양념에 재워 뼈째 굽는지 보세요.","구운 고기는 비슷해요. 양념과 뼈가 표시예요."],
+"설렁탕":["돼지국밥","뽀얀 국물의 뼈가 소인지, 돼지인지 보세요.","뽀얀 국밥이라 헷갈려요. 소뼈를 고아 낸 국물이 단서예요."],
+"돼지국밥":["설렁탕","밥 위에 고기를 얹고 부추·새우젓으로 간하는지 보세요.","뽀얀 국물은 비슷해요. 부산식 돼지고기 국밥이 표시예요."],
+"순대국밥":["돼지국밥","순대가 들어가는지 보세요.","국밥이라 헷갈려요. 순대와 들깨가루가 결정 단서예요."],
+"갈치조림":["고등어조림","생선 모양을 보세요. 길고 은빛인지요.","매콤한 생선조림이라 헷갈려요. 무 위에 길게 얹은 생선이 단서예요."],
+"고등어조림":["갈치조림","신김치와 함께 졸이는지 보세요.","조림은 비슷해요. 김치와 졸인 등푸른 생선이 표시예요."],
+"코다리조림":["고등어조림","반건조 생선의 쫀득한 식감인지 보세요.","생선조림이라 헷갈려요. 매콤달콤하게 졸인 반건조 생선이 단서예요."],
+"해물탕":["알탕","꽃게·새우·조개가 푸짐한지, 알이 주인공인지 보세요.","얼큰한 해물 국물이라 헷갈려요. 해물이 골고루 들어간 게 표시예요."],
+"알탕":["해물탕","톡톡 터지는 알과 곤이가 들어가는지 보세요.","해물탕처럼 보여도 알이 주인공이에요."],
+"동태찌개":["해물탕","생선 한 가지와 무·두부로 끓이는지 보세요.","얼큰한 국물이라 헷갈려요. 동태와 쑥갓이 단서예요."],
+"오징어볶음":["낙지볶음","몸통에 칼집을 내는지 보세요.","매콤한 해물 볶음이라 헷갈려요. 칼집 낸 오징어가 표시예요."],
+"낙지볶음":["오징어볶음","소면을 곁들이는지 보세요.","볶음은 비슷해요. 큼직한 낙지와 소면이 단서예요."],
+"전복죽":["호박죽","죽 색이 초록빛인지, 노란빛인지 보세요.","부드러운 죽이라 헷갈려요. 전복 내장을 볶아 낸 초록빛이 표시예요."],
+"호박죽":["전복죽","노란 호박을 으깨고 팥을 얹는지 보세요.","죽은 비슷해요. 달콤한 노란빛이 결정 단서예요."],
+"탕수육":["꿔바로우","튀김옷이 바삭한지, 쫀득하게 넓적한지 보세요.","새콤달콤한 돼지고기 튀김이라 헷갈려요. 부먹·찍먹 논쟁의 주인공이에요."],
+"꿔바로우":["탕수육","전분 옷이 쫀득하고 넓적한지 보세요.","탕수육 사촌이라 비슷해요. 쫀득한 튀김옷이 표시예요."],
+"깐풍기":["유린기","튀긴 닭을 소스에 버무리는지, 소스를 위에 붓는지 보세요.","바삭한 닭튀김이라 헷갈려요. 매콤새콤하게 버무린 게 단서예요."],
+"유린기":["깐풍기","양상추 위에 닭을 얹고 소스를 붓는지 보세요.","닭튀김은 비슷해요. 새콤한 소스를 부어 먹는 게 표시예요."],
+"칠리새우":["크림새우","소스가 매콤한지, 달콤하고 고소한지 보세요.","새우튀김이라 헷갈려요. 매콤달콤한 소스가 단서예요."],
+"크림새우":["칠리새우","달콤한 크림 소스에 버무리는지 보세요.","새우튀김은 비슷해요. 하얀 크림 소스가 결정 단서예요."],
+"깐풍새우":["칠리새우","마늘과 건고추 향이 강한지 보세요.","매콤한 새우라 헷갈려요. 마늘·고추 향이 표시예요."],
+"마파두부":["마파두부밥","밥 위에 얹었는지, 두부만 담았는지 보세요.","얼얼한 두부라 헷갈려요. 밥 없이 두부가 주인공이에요."],
+"마파두부밥":["마파두부","밥 위에 두부를 얹어 덮밥으로 냈는지 보세요.","두부 요리처럼 보여도 밥까지 함께 먹는 쪽이에요."],
+"군만두":["찐만두","팬에 구워 바닥이 바삭한지, 김으로 쪘는지 보세요.","만두라 헷갈려요. 노릇한 바닥이 표시예요."],
+"찐만두":["군만두","찜기 김으로 쪄 피가 투명해지는지 보세요.","만두는 비슷해요. 기름 없이 쪄낸 게 단서예요."],
+"물만두":["찐만두","끓는 물에 삶아 건지는지 보세요.","작은 만두라 헷갈려요. 물에 삶은 부드러움이 표시예요."],
+"왕만두":["찐만두","크기가 손바닥만 한지 보세요.","찐만두와 비슷해요. 발효 반죽의 큰 크기가 결정 단서예요."],
+"딤섬":["샤오롱바오","베어 물면 육즙이 터지는지 보세요.","작은 찜 요리라 헷갈려요. 새우 속의 투명한 피가 표시예요."],
+"샤오롱바오":["딤섬","속에 육수 젤리가 들어가는지 보세요.","딤섬처럼 보여도 육즙이 터지는 만두예요."],
+"마라탕":["훠궈","재료를 국물에 끓여 한 그릇으로 내는지, 데쳐 찍어 먹는지 보세요.","얼얼한 국물이라 헷갈려요. 고른 재료를 끓인 한 그릇이 단서예요."],
+"훠궈":["마라탕","냄비가 반반 육수인지 보세요.","마라 국물과 비슷해요. 살짝 데쳐 소스에 찍어 먹는 방식이 표시예요."],
+"마라샹궈":["마라탕","국물이 있는지, 볶아냈는지 보세요.","마라 맛은 같아요. 국물 없이 볶은 버전이에요."],
+"새우볶음밥":["게살볶음밥","볶음밥 위에 탱글한 새우가 올라가는지 보세요.","중식 볶음밥이라 헷갈려요. 따로 볶은 새우가 표시예요."],
+"게살볶음밥":["새우볶음밥","부드러운 게살을 마지막에 얹는지 보세요.","볶음밥은 비슷해요. 게살이 결정 단서예요."],
+"중식볶음밥":["새우볶음밥","짜장 소스를 곁들이는지 보세요.","고슬고슬한 볶음밥이라 헷갈려요. 계란·대파 중심의 기본형이에요."],
+"울면":["짬뽕","국물이 걸쭉하고 부드러운지, 얼큰한지 보세요.","해물 면이라 헷갈려요. 전분으로 걸쭉하게 만든 국물이 단서예요."],
+"스테이크":["함박스테이크","고기 덩어리를 굽는지, 다져 빚어 굽는지 보세요.","고기 요리라 헷갈려요. 굽기 정도를 고르는 덩어리 고기가 표시예요."],
+"함박스테이크":["스테이크","다진 고기를 둥글납작하게 빚었는지 보세요.","스테이크처럼 보여도 다져 빚은 경양식 메뉴예요."],
+"연어스테이크":["스테이크","껍질 쪽을 바삭하게 굽는 생선인지 보세요.","스테이크라는 이름에 속기 쉬워요. 연어 필레가 단서예요."],
+"피자":["페퍼로니피자","동그란 소시지가 가득 올라갔는지 보세요.","치즈 피자라 헷갈려요. 토핑이 기본형인 쪽이에요."],
+"페퍼로니피자":["피자","페퍼로니가 겹치지 않게 올라갔는지 보세요.","피자는 비슷해요. 동그란 소시지가 결정 단서예요."],
+"고르곤졸라피자":["피자","꿀을 찍어 먹는지 보세요.","치즈 피자라 헷갈려요. 꿀과 함께 먹는 게 표시예요."],
+"햄버거":["치즈버거","패티 위에 녹은 치즈가 흘러내리는지 보세요.","버거라 헷갈려요. 치즈 없이 채소와 소스가 중심인 기본형이에요."],
+"치즈버거":["햄버거","뜨거운 패티 위 치즈가 녹았는지 보세요.","버거는 비슷해요. 녹은 치즈가 결정 단서예요."],
+"치킨버거":["햄버거","패티가 소고기인지, 바삭한 닭인지 보세요.","버거 모양은 같아요. 튀긴 닭 패티가 표시예요."],
+"팬케이크":["와플","격자무늬 틀로 구웠는지, 동그랗게 부쳤는지 보세요.","폭신한 디저트라 헷갈려요. 시럽 얹은 동그란 모양이 단서예요."],
+"와플":["팬케이크","격자무늬가 새겨졌는지 보세요.","반죽은 비슷해요. 틀 무늬가 결정 단서예요."],
+"토마토수프":["양송이스프","수프 색이 빨간지, 고소한 버섯색인지 보세요.","따뜻한 수프라 헷갈려요. 새콤한 토마토가 표시예요."],
+"양송이스프":["콘수프","버섯 향이 진한지, 옥수수 단맛인지 보세요.","크림 수프라 비슷해요. 볶은 버섯이 단서예요."],
+"콘수프":["양송이스프","노란 옥수수를 갈아 끓였는지 보세요.","부드러운 수프라 헷갈려요. 달콤한 옥수수가 표시예요."],
+"클램차우더":["콘수프","조개와 감자가 들어간 걸쭉한 수프인지 보세요.","크림 수프라 비슷해요. 조개가 결정 단서예요."],
+"돈가스":["치킨너겟","고기 덩어리를 썰어 먹는지, 한입 크기로 빚었는지 보세요.","빵가루 튀김이라 헷갈려요. 얇게 편 등심이 단서예요."],
+"치킨너겟":["돈가스","다진 닭을 한입 크기로 빚었는지 보세요.","튀김은 비슷해요. 한입 크기가 표시예요."],
+"미트볼":["난자완스","둥근 고기를 토마토소스에 졸이는지, 간장 소스에 졸이는지 보세요.","고기 완자라 헷갈려요. 토마토소스가 단서예요."],
+"난자완스":["미트볼","청경채를 둘러 간장 소스에 졸이는지 보세요.","완자는 비슷해요. 간장 소스와 청경채가 표시예요."],
+"붕어빵":["호떡","붕어 모양 틀에 팥을 넣는지, 설탕 속을 눌러 굽는지 보세요.","겨울 길거리 간식이라 헷갈려요. 붕어 모양이 결정 단서예요."],
+"호떡":["붕어빵","뜨거운 설탕물이 흘러나오는지 보세요.","달콤한 빵이라 비슷해요. 눌러 구운 설탕 속이 표시예요."],
+"어묵탕":["어묵볶음","꼬치 어묵을 국물에 우려내는지, 팬에 볶는지 보세요.","어묵이라 헷갈려요. 컵에 국물까지 마시는 쪽이에요."],
+"호빵":["왕만두","찜기에서 김 나는 빵인지, 고기 속 만두인지 보세요.","폭신한 찐 음식이라 헷갈려요. 편의점 찜기 빵이 단서예요."],
+"식혜":["수정과","밥알이 동동 뜨는지, 계피 향이 나는지 보세요.","명절 음료라 헷갈려요. 삭힌 밥알이 표시예요."],
+"수정과":["식혜","계피·생강 물에 곶감을 띄우는지 보세요.","전통 음료는 비슷해요. 계피 향과 곶감이 결정 단서예요."]
+};
+var TRAP_KEYWORDS=["김치","계란","햄","마요네즈","캔","치즈","토마토","고추장","간장","소시지","두부","감자","양파","대파","마늘","오징어","새우","닭","돼지","소고기","떡","어묵","크림","버터","식빵","오이","콩나물","만두","옥수수","버섯","당근","시금치","춘장","전분","튀겨","볶아","끓여","쪄","구워","돌돌","비벼","소스","육수","밥","면"];
+var TRAP_SUFFIX=["볶음밥","덮밥","파스타","찌개","국밥","국수","만두","피자","버거","샌드위치","토스트","샐러드","스프","수프","조림","볶음","구이","죽","전","탕","국","면","밥"];
+function dishText(d){return d.n+" "+d.s.join(" ");}
+function trapScore(a,b){
+  var score=a.t===b.t?3:0,ta=dishText(a),tb=dishText(b),kw=0;
+  TRAP_KEYWORDS.forEach(function(k){if(ta.indexOf(k)>=0&&tb.indexOf(k)>=0)kw+=2;});
+  score+=Math.min(12,kw);
+  TRAP_SUFFIX.forEach(function(k){
+    if(a.n.slice(-k.length)===k&&b.n.slice(-k.length)===k)score+=4;
+  });
+  var p=0;
+  while(p<Math.min(a.n.length,b.n.length)&&a.n.charAt(p)===b.n.charAt(p))p++;
+  return score+p*1.5;
+}
+function trapWhyText(dish,curatedOnly){
+  var info=TRAPS[dish.n];
+  if(info)return info[2];
+  if(curatedOnly||!S.trapName)return "";
+  return "「"+S.trapName+"」처럼 보이기 쉬웠어요. 결정 단서는 손질·조리 과정이에요: "+dish.s[1];
+}
+
+/* 의외인 정답: 쉬운 답이 먼저 떠오르는데 정답은 옆에 있는 요리들이에요.
+   한 판·맛보기 뒤쪽 문제에 배치해서 마지막까지 긴장을 남겨요. */
+var SURPRISE={"햄마요덮밥":1,"참치주먹밥":1,"짜장라면":1,"카레라이스":1,"알리오올리오":1,"콘치즈":1,"부대찌개":1,"참치김치찌개":1,"하이라이스":1,"투움바파스타":1,
+"크림새우":1,"떡국떡볶이":1,"김치찜":1,"백짬뽕":1,"볶음짬뽕":1,"간짜장":1,
+"쟁반짜장":1,"마라샹궈":1,"유린기":1,"꿔바로우":1,"연어스테이크":1,"뇨끼":1,
+"에그인헬":1,"감바스":1,"로제파스타":1,"봉골레파스타":1,"콩국수":1,"막국수":1,
+"순대국밥":1,"청국장찌개":1,"알탕":1,"코다리조림":1,"샤오롱바오":1,"울면":1,
+"난자완스":1,"고르곤졸라피자":1,"클램차우더":1,"미트볼":1,"식혜":1,"수정과":1,
+"호빵":1,"어묵탕":1,"카프레제샐러드":1,"지삼선":1,"어향가지":1,"경장육슬":1,
+"순두부찌개":1,"해물파전":1,"간장게장":1,"아구찜":1,"도토리묵무침":1,"떡갈비":1};
+function dishDifficulty(d){
+  var score=0,info=TRAPS[d.n];
+  if(info){
+    score+=3;
+    var td=findDish(info[0]);
+    if(td)score+=Math.min(6,trapScore(d,td)/3);
+  }
+  if(SURPRISE[d.n])score+=5;
+  if(/캔 하나|봉지 하나|가루 한 봉지|소스 한 봉지|납작한 떡/.test(d.s[0]))score+=2;
+  if(d.s[0].indexOf(d.n.slice(0,2))<0)score+=1.5;
+  if(S.collected.indexOf(d.n)>=0)score-=2.5; /* 이미 모은 요리는 익숙해서 쉬워요 */
+  return score;
+}
+function arrangeByDifficulty(list){
+  return list.map(function(d){
+    return {d:d,s:dishDifficulty(d)+Math.random()*2.5};
+  }).sort(function(a,b){return a.s-b.s;}).map(function(o){return o.d;});
+}
 function choicesFor(dish){
   var pool=S.pool&&S.pool.length>=4?S.pool:DISHES;
-  var same=shuffle(pool.filter(function(d){return d!==dish&&d.t===dish.t;}));
-  var rest=shuffle(pool.filter(function(d){return d!==dish&&d.t!==dish.t;}));
-  var distract=same.concat(rest).slice(0,3).map(function(d){return d.n;});
+  var info=TRAPS[dish.n];
+  var distract=[];
+  function addName(n){
+    if(n&&n!==dish.n&&distract.indexOf(n)<0&&distract.length<3)distract.push(n);
+  }
+  /* 1번 슬롯은 함정 카드: 정해 둔 쉬운 오답, 없으면 가장 헷갈리는 보기예요. */
+  if(info&&findDish(info[0]))addName(info[0]);
+  var scored=pool.filter(function(d){return d!==dish;})
+    .map(function(d){return {n:d.n,s:trapScore(dish,d)+Math.random()*1.5};})
+    .sort(function(a,b){return b.s-a.s;});
+  if(!distract.length&&scored.length)addName(scored[0].n);
+  /* 2번 슬롯도 비슷하게 헷갈리는 보기, 3번 슬롯은 같은 분류에서 골라요. */
+  var top=scored.slice(0,6).filter(function(o){return distract.indexOf(o.n)<0;});
+  if(top.length)addName(pick(top).n);
+  shuffle(pool.filter(function(d){return d!==dish&&d.t===dish.t;}))
+    .forEach(function(d){addName(d.n);});
+  scored.forEach(function(o){addName(o.n);});
+  shuffle(pool.filter(function(d){return d!==dish;}))
+    .forEach(function(d){addName(d.n);});
+  S.trapName=distract[0]||null;
   return shuffle([dish.n].concat(distract));
 }
 function nextQuestion(first){
-  S.dish=S.queue[S.qIndex];S.step=0;S.wrongCount=0;S.hintStage=0;S.hintPaid=0;S.locked=false;
+  S.dish=S.queue[S.qIndex];S.step=0;S.wrongCount=0;S.hintStage=0;S.hintPaid=0;S.locked=false;S.trapName=null;S.trapPicked=false;
   var total=S.queue.length;
   $("q-label").textContent=(S.mode==="today"?"오늘의 요리":S.mode==="quick"?"딱 한 문제":S.mode==="review"?"복습 문제":
     S.mode==="challenge"?"친구 도전장 · "+fmt(S.challengeTarget?S.challengeTarget.score:0)+"점 넘기":
     S.mode==="versus"?"친구 대결 · "+(S.versus?S.versus.player:1)+"번 선수":"문제")
     +" "+(S.qIndex+1)+" / "+total+" · "+S.catLabel
-    +(dishMeta(S.dish).stage!=="solo"?" · "+dishMeta(S.dish).stageLabel:"");
+    +(dishMeta(S.dish).stage!=="solo"?" · "+dishMeta(S.dish).stageLabel:"")
+    +(total>=3&&S.qIndex===total-1?" · 마지막 함정 주의"
+      :total>=5&&S.qIndex>=total-2?" · 난이도 상승":"");
   $("q-bar").style.width=Math.round((S.qIndex+1)/total*100)+"%";
   S.seen.push(S.dish.n);if(S.seen.length>30)S.seen=S.seen.slice(-30);
   $("score-chip").textContent=fmt(S.total)+"점";
@@ -3458,7 +3727,9 @@ function nextQuestion(first){
   var line=S.mode==="challenge"&&first
     ?"친구가 푼 것과 똑같은 문제예요. "+fmt(S.challengeTarget?S.challengeTarget.score:0)+"점을 넘겨보세요!"
     :S.mode==="today"&&first?pick(MC.today)
-    :(total>1&&S.qIndex===total-1?"마지막 문제입니다! 콤보를 지켜내면 보너스가 커져요.":pick(MC.step[0]));
+    :(total>1&&S.qIndex===total-1?"마지막 문제입니다! 함정 카드와 의외인 정답이 숨어 있을 수 있어요."
+      :total>=3&&S.qIndex===total-2?"뒤쪽 문제라 조금 어려워요. 쉬운 답처럼 보이는 보기를 조심하세요!"
+      :pick(MC.step[0]));
   setMC("mc-face-game","mc-line-game","mc-bubble-game",line,"wow");
   startTimer();
 }
@@ -3560,7 +3831,9 @@ function revealHint(charge){
   if(charge)S.hintPaid++;
   S.hintStage++;
   var lines=[];
-  if(S.hintStage>=1)lines.push("1단계 · 분류는 「"+S.dish.t+"」이에요. 재료 조합을 다시 떠올려 보세요!");
+  var trapInfo=TRAPS[S.dish.n];
+  if(S.hintStage>=1)lines.push("1단계 · 분류는 「"+S.dish.t+"」이에요. "
+    +(trapInfo?trapInfo[1]:"보기 중 하나는 쉬운 답처럼 보이는 함정 카드예요. 재료 이름보다 손질·조리 방식을 보세요!"));
   if(S.hintStage>=2)lines.push("2단계 · "+S.dish.h);
   $("hint-text").innerHTML=lines.join("<br>");
   $("hint-box").classList.add("on");
@@ -3613,13 +3886,16 @@ function answer(btn,name){
     if(navigator.vibrate)navigator.vibrate(S.streak>=3?[30,40,30]:25);
     var lift=Math.min(6,S.streak)*40;
     beep(S.streak>=3?[523+lift,659+lift,784+lift,1047+lift]:[523,659,784],.24);
-    var praise=S.wrongCount>=2?"역전 정답! 마지막 기회에서 건져냈어요!"
+    var praise=S.trapPicked?"함정에서 빠져나와 정답! 결정 단서를 잡았어요!"
+      :S.wrongCount>=2?"역전 정답! 마지막 기회에서 건져냈어요!"
       :S.step===0?"첫 과정에서 바로 맞혔어요! 눈썰미 최고예요!"
       :S.streak>=6?S.streak+"연속 정답! 주방이 뒤집혔습니다!"
       :(MC.combo[S.streak]||pick(MC.correct));
     showFeedback(true,praise,gained,base,comboBonus,todayBonus,speedBonus,prevRank,newlyMissions,eyeBonus,decayed);
   }else{
     if(S.mode==="today")S.todayAttempted=true;
+    var hitTrap=name===S.trapName;
+    if(hitTrap)S.trapPicked=true;
     S.wrongCount++;
     if(navigator.vibrate)navigator.vibrate(60);
     btn.classList.add("wrong");btn.disabled=true;
@@ -3635,7 +3911,8 @@ function answer(btn,name){
       var charged=S.hintStage<2;
       revealHint(true);
       setMC("mc-face-game","mc-line-game","mc-bubble-game",
-        pick(MC.wrong)+(charged?" 힌트값 -15점도 반영했어요.":""),"oops");
+        (hitTrap?"함정 카드에 걸렸어요! 쉬운 답처럼 보였죠? 힌트 보고 다시 가요.":pick(MC.wrong))
+        +(charged?" 힌트값 -15점도 반영했어요.":""),"oops");
       renderStepPointsOnly();
     }
   }
@@ -3685,6 +3962,12 @@ function showFeedback(correct,praise,gained,base,comboBonus,todayBonus,speedBonu
   }else{
     $("fb-points").innerHTML="이번엔 점수 없이 레시피만 챙겨 가요";
   }
+  var trapBox=$("fb-trap"),trapWhy=trapWhyText(S.dish);
+  if(trapWhy){
+    $("fb-trap-label").textContent=S.trapPicked?"함정 카드에 걸렸어요 · 해설":"함정 카드 해설";
+    $("fb-trap-text").textContent=trapWhy;
+    trapBox.classList.add("on");
+  }else{trapBox.classList.remove("on");$("fb-trap-text").textContent="";}
   var missionBox=$("fb-mission");
   if(newlyMissions&&newlyMissions.length){
     missionBox.innerHTML=missionBannerText(newlyMissions);
@@ -3954,7 +4237,8 @@ function endRound(){
   if(S.missed.length){
     wrap.style.display="block";
     list.innerHTML=S.missed.map(function(d){
-      return '<div class="review-item"><div class="r-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#e8482f" stroke-width="2" stroke-linecap="round"><path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M8 8c0-1.6 1.4-1.8 1.4-3.4M13 8c0-1.6 1.4-1.8 1.4-3.4"/></svg></div><div><b>'+d.n+'</b><p>'+d.r+'</p></div></div>';
+      var tw=trapWhyText(d,true);
+      return '<div class="review-item"><div class="r-ico"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#e8482f" stroke-width="2" stroke-linecap="round"><path d="M3 12h18a9 9 0 0 1-18 0z"/><path d="M8 8c0-1.6 1.4-1.8 1.4-3.4M13 8c0-1.6 1.4-1.8 1.4-3.4"/></svg></div><div><b>'+d.n+'</b><p>'+d.r+'</p>'+(tw?'<p>함정 해설 · '+tw+'</p>':'')+'</div></div>';
     }).join("");
     $("btn-review").style.display="inline-flex";
   }else{
@@ -4040,7 +4324,7 @@ document.addEventListener("keydown",function(e){
 $("btn-hint").addEventListener("click",function(){
   if(S.locked||S.hintStage>=2)return;
   S.hintPaid++;revealHint();
-  var eliminated=false;
+  var eliminated=false,trapKept=false;
   if(S.hintStage===2){
     /* 2단계 힌트는 결정적인 한마디에 오답 하나 지우기까지 붙어요.
        틀려서 자동으로 열리는 힌트에는 붙지 않아 마지막 기회가 공짜가 되지 않아요. */
@@ -4048,14 +4332,20 @@ $("btn-hint").addEventListener("click",function(){
       $("choices").querySelectorAll(".choice"),
       function(b){return !b.disabled&&b.dataset.name!==S.dish.n;});
     if(wrongs.length>1){
-      var target=wrongs[Math.floor(Math.random()*wrongs.length)];
+      /* 함정 카드는 남겨 두고 다른 오답부터 지워요. 마지막까지 긴장이 남게요. */
+      var nonTrap=wrongs.filter(function(b){return b.dataset.name!==S.trapName;});
+      var targetPool=nonTrap.length?nonTrap:wrongs;
+      var target=targetPool[Math.floor(Math.random()*targetPool.length)];
       target.disabled=true;target.classList.add("eliminated");eliminated=true;
+      trapKept=wrongs.some(function(b){return b.dataset.name===S.trapName;})
+        &&target.dataset.name!==S.trapName;
     }
   }
   renderStep();
   setMC("mc-face-game","mc-line-game","mc-bubble-game",
     S.hintStage===1?"힌트 1단계 나갑니다. 분류부터 알려드릴게요!"
-      :"힌트 2단계, 결정적인 한마디예요!"+(eliminated?" 오답 하나도 지워드렸어요.":""),"wow");
+      :"힌트 2단계, 결정적인 한마디예요!"
+        +(eliminated?(trapKept?" 오답 하나 지웠어요. 함정 카드는 아직 남아 있으니 조심!":" 오답 하나도 지워드렸어요."):""),"wow");
   beep([587,740],.16);
 });
 $("btn-quit").addEventListener("click",function(){
@@ -4167,7 +4457,7 @@ $("btn-rank-close").addEventListener("click",function(){$("overlay-rank").classL
 $("overlay-rank").addEventListener("click",function(e){if(e.target===this)this.classList.remove("on");});
 $("btn-versus").addEventListener("click",function(){
   S.versus={player:1,p1:null};
-  startRound("versus",shuffle(DISHES).slice(0,5));
+  startRound("versus",arrangeByDifficulty(shuffle(DISHES).slice(0,5)));
   setMC("mc-face-game","mc-line-game","mc-bubble-game","친구 대결 시작! 1번 선수, 앞치마 매고 집중하세요!","wow");
   beep([523,659,784],.2);
 });
@@ -4229,12 +4519,12 @@ $("btn-pack-trial").addEventListener("click",function(){
   S.trialUsed[c.id]=dateKey();
   $("overlay-pack").classList.remove("on");
   var pool=PACK_DISHES[c.id];
-  /* 코스 앞부분부터 순서대로, 어제 맛본 3문제는 건너뛰어요. 문제 순서는 섞어요. */
-  var queue=shuffle(nextTrialSet(c));
+  /* 뒤로 갈수록 어려워지는 순서 그대로예요. 섞으면 난이도 흐름이 깨져요. */
+  var queue=nextTrialSet(c);
   S.trialLast[c.id]=queue.map(function(d){return d.n;});
   saveProgress();
   startRound("trial",queue,{pool:pool,label:c.name+" 맛보기"});
-  setMC("mc-face-game","mc-line-game","mc-bubble-game",c.name+" 맛보기 시작! 3문제만 살짝 맛보세요.","wow");
+  setMC("mc-face-game","mc-line-game","mc-bubble-game",c.name+" 맛보기 시작! 뒤로 갈수록 어려워지니 함정 카드 조심하세요.","wow");
   beep([523,659,784],.2);
 });
 $("btn-detail-close").addEventListener("click",function(){$("overlay-detail").classList.remove("on");});
