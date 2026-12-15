@@ -1601,6 +1601,15 @@ body{background:linear-gradient(180deg,#f0d7ba 0,var(--bg) 280px)}
 @media (max-width:380px){
   .hero-stat b{font-size:12.5px}
 }
+
+/* 연속 출석 보호권 */
+.stamp.protected .dot{border:2.5px solid #5546b8;color:#5546b8;background:#ece9ff;
+  font-weight:900;transform:rotate(-6deg) scale(1.04)}
+@media (prefers-color-scheme:dark){.stamp.protected .dot{background:#2b2750;color:#c9c2ff;border-color:#8d80e8}}
+.freeze-line{margin:10px 0 0;background:#ece9ff;border:1.5px solid rgba(85,70,184,.35);
+  border-radius:14px;padding:11px 14px;font-size:14.5px;font-weight:800;line-height:1.55;color:#3d3485}
+.freeze-line b{color:#5546b8}
+@media (prefers-color-scheme:dark){.freeze-line{background:#2b2750;color:#ddd8ff}.freeze-line b{color:#c9c2ff}}
 </style>
 </head>
 <body>
@@ -1670,7 +1679,7 @@ body{background:linear-gradient(180deg,#f0d7ba 0,var(--bg) 280px)}
 
     <div class="grid2">
       <section class="card today-card" aria-label="오늘의 요리">
-            <span class="today-tag">시간 · 날씨 · 온도 맞춤 · 보너스 +100점</span>
+            <span class="today-tag">오늘의 문제 고정 · 보너스 +100점</span>
             <h2 class="display" style="font-size:28px">오늘의 한 접시</h2>
             <p class="nowpick-line" id="nowpick-line">지금 시간에 맞는 요리를 고르는 중이에요</p>
             <span class="now-group-label">지금 날씨</span>
@@ -1689,7 +1698,7 @@ body{background:linear-gradient(180deg,#f0d7ba 0,var(--bg) 280px)}
               <button type="button" data-temp="hot28" aria-pressed="false">28° 이상</button>
             </div>
             <div class="nowpick-meta" id="nowpick-meta"></div>
-            <p class="now-note">시간은 자동으로 보고, 날씨와 온도는 지금 느낌을 골라주세요. 위 추천 메뉴는 그 조합에 맞춰 바뀌지만, 오늘의 요리 문제는 날짜로만 정해져 같은 날엔 날씨·시간대를 바꿔도 그대로예요.</p>
+            <p class="now-note">오늘의 문제는 날짜만으로 정해져요. 시간대·날씨·온도를 바꿔도 문제와 첫 힌트는 그대로이고, 추천 메뉴 문구만 지금 느낌에 맞게 바뀌어요.</p>
             <button type="button" class="now-reroll" id="btn-now-reroll">추천 메뉴 다시 뽑기</button>
             <div class="today-teaser" id="today-teaser"></div>
             <button class="btn btn-yellow btn-block" id="btn-today">오늘의 요리 도전하기</button>
@@ -1707,7 +1716,7 @@ body{background:linear-gradient(180deg,#f0d7ba 0,var(--bg) 280px)}
                 placeholder="받은 도전 코드 붙여넣기" aria-label="받은 도전 코드 입력">
               <button class="btn btn-ghost" id="btn-challenge-code" type="button">같은 문제로 시작</button>
             </div>
-            <p class="challenge-note">친구에게 받은 도전 코드를 넣으면 그 친구가 푼 5문제가 그대로 열려요.</p>
+            <p class="challenge-note">친구에게 받은 도전 코드를 넣으면 그 친구가 푼 5문제가 그대로 열려요. 도전장은 무료 자취생 요리 5문제로만 열리고, 정식 팩 문제는 매일 맛보기로만 수집돼요.</p>
             <button class="btn btn-ghost btn-block" id="btn-versus" style="margin-top:12px;min-height:54px;font-size:17px">한 폰으로 번갈아 대결 시작</button>
           </section>
     </div>
@@ -1782,9 +1791,10 @@ body{background:linear-gradient(180deg,#f0d7ba 0,var(--bg) 280px)}
 
       <section class="card" aria-label="출석 도장">
             <h2 class="display">출석 도장</h2>
-            <p class="sub">오늘 들른 기념으로 도장 찍고 보너스 30점 받아 가세요. 도장은 하루에 한 번만 찍을 수 있어요.</p>
+            <p class="sub">오늘 들른 기념으로 도장 찍고 보너스 30점 받아 가세요. 도장은 하루에 한 번만 찍을 수 있어요. 하루 빠져도 연속 출석 보호권이 자동으로 기록을 지켜줘요.</p>
             <div class="stamp-row" id="stamp-row"></div>
             <p class="rank-hook" id="stamp-streak"></p>
+            <p class="freeze-line" id="freeze-line"></p>
             <button class="btn btn-red btn-block" id="btn-stamp" style="margin-top:16px">오늘 도장 찍기 · +30점</button>
           </section>
     </div>
@@ -2562,7 +2572,7 @@ function collectedIn(id,stage){
 }
 var S={
   total:0, rounds:0, correctTotal:0, bestStreak:0,
-  queue:[], qIndex:0, mode:"round", todayDate:"", todayDone:false, todayAttempted:false, todayBonusEligible:false, stamped:false, stampDates:[], resetArm:0,
+  queue:[], qIndex:0, mode:"round", todayDate:"", todayDone:false, todayAttempted:false, todayBonusEligible:false, stamped:false, stampDates:[], streakFreezes:1, freezeUsedDates:[], freezeNotice:"", resetArm:0,
   dish:null, step:0, wrongCount:0, hintStage:0, hintPaid:0, streak:0, trapName:null, trapPicked:false,
   roundScore:0, roundCorrect:0, roundBest:0, missed:[], locked:false, sound:true,
   roundFirst:0, roundComeback:0, roundFast:0, roundBestStep:99,
@@ -2631,8 +2641,13 @@ var SHARE={appName:"무슨 요리게요",publicLink:"https://0909lsy-rgb.github.
    공개 링크가 생기면 링크 뒤에 ?challenge=코드로 붙어 받은 친구가 바로 같은 문제로 시작하고,
    링크가 없는 동안은 코드를 문구에 실어 친구가 앱의 도전 코드 칸에 붙여넣게 해요.
    내부 주소는 공유 문구에 넣지 않아요. */
+function isFreeDishName(name){
+  return DISHES.some(function(d){return d.n===name;});
+}
 function challengeCodeOf(ch){
-  if(!ch||!Array.isArray(ch.names)||ch.names.length!==5)return "";
+  /* 도전장은 무료 자취생 요리만 실을 수 있어요. 정식 팩 요리가 섞이면 코드를 만들지 않아요. */
+  if(!ch||!Array.isArray(ch.names)||ch.names.length!==5
+    ||!ch.names.every(isFreeDishName))return "";
   var body="Y1";
   for(var i=0;i<5;i++){
     var idx=ALL_DISHES.map(function(d){return d.n;}).indexOf(ch.names[i]);
@@ -2663,7 +2678,8 @@ function decodeChallenge(raw){
   var names=[],seen={};
   for(var i=0;i<5;i++){
     var idx=parseInt(body.slice(2+i*2,4+i*2),36);
-    if(!(idx>=0&&idx<ALL_DISHES.length)||seen[idx])return null;
+    /* 정식 팩 요리 번호가 든 코드는 받지 않아요. 맛보기를 건너뛰고 팩 도감을 모을 수 없게요. */
+    if(!(idx>=0&&idx<DISHES.length)||seen[idx])return null;
     seen[idx]=true;names.push(ALL_DISHES[idx].n);
   }
   var score=parseInt(body.slice(12,15),36);
@@ -2691,6 +2707,37 @@ function dateKey(d){
   function pad(n){return (n<10?"0":"")+n;}
   return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
 }
+function parseDateKey(key){
+  var p=String(key).split("-");
+  return new Date(Number(p[0]),Number(p[1])-1,Number(p[2]));
+}
+function dayDiff(fromKey,toKey){
+  var a=parseDateKey(fromKey),b=parseDateKey(toKey);
+  return Math.round((Date.UTC(b.getFullYear(),b.getMonth(),b.getDate())
+    -Date.UTC(a.getFullYear(),a.getMonth(),a.getDate()))/86400000);
+}
+function attendanceDates(){
+  return S.stampDates.concat(S.freezeUsedDates).sort();
+}
+/* 연속 출석 보호권: 빠진 날이 보유권 수 이하이면 자동으로 써서 연속 기록을 이어줘요.
+   빠진 날이 더 많으면 권을 아껴 두고 기록만 새로 시작해요. */
+function applyStreakFreeze(){
+  if(!S.stampDates.length||S.streakFreezes<=0)return;
+  var today=dateKey();
+  if(S.stampDates.indexOf(today)>=0)return;
+  var covered=attendanceDates(),last=covered[covered.length-1];
+  if(!last||last>=today)return;
+  var missed=dayDiff(last,today)-1;
+  if(missed<=0||missed>S.streakFreezes)return;
+  for(var i=1;i<=missed;i++){
+    var d=parseDateKey(last);d.setDate(d.getDate()+i);
+    var key=dateKey(d);
+    if(S.freezeUsedDates.indexOf(key)<0)S.freezeUsedDates.push(key);
+  }
+  S.freezeUsedDates.sort();
+  S.streakFreezes-=missed;
+  S.freezeNotice="연속 출석 보호권 "+missed+"개를 써서 빠진 날을 메웠어요. 연속 기록이 이어져요.";
+}
 function refreshDaily(){
   var today=dateKey();
   if(S.todayDate!==today){
@@ -2700,16 +2747,18 @@ function refreshDaily(){
     S.daily={date:today,correct:0,rounds:0,bestCombo:0,firstStep:0,dexNew:0,
       todayDish:0,trial:0,stamp:0,saved:0,claimed:[],missionIds:null};
   }
+  applyStreakFreeze();
   S.stamped=S.stampDates.indexOf(today)>=0;
   if(S.stamped&&!S.daily.stamp)S.daily.stamp=1;
 }
 function attendanceStreak(){
-  /* 오늘 찍었으면 오늘부터, 아직이면 어제까지 이어진 연속 출석을 세요. */
-  var now=new Date(),streak=0;
-  var startOffset=S.stampDates.indexOf(dateKey(now))>=0?0:1;
+  /* 오늘 찍었으면 오늘부터, 아직이면 어제까지 이어진 연속 출석을 세요.
+     보호권으로 메운 날도 연속 기록에 포함돼요. */
+  var now=new Date(),streak=0,covered=attendanceDates();
+  var startOffset=covered.indexOf(dateKey(now))>=0?0:1;
   for(var i=startOffset;;i++){
     var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()-i);
-    if(S.stampDates.indexOf(dateKey(d))>=0)streak++;
+    if(covered.indexOf(dateKey(d))>=0)streak++;
     else break;
   }
   return streak;
@@ -2733,7 +2782,8 @@ function saveProgress(){
       collected:S.collected,saved:S.saved,trialUsed:S.trialUsed,
       missionsClaimed:S.missionsClaimed,seen:S.seen.slice(-20),trialLast:S.trialLast,
       todayDate:S.todayDate,todayDone:S.todayDone,todayAttempted:S.todayAttempted,
-      stampDates:S.stampDates.slice(-370),
+      stampDates:S.stampDates.slice(-370),streakFreezes:S.streakFreezes,
+      freezeUsedDates:S.freezeUsedDates.slice(-370),
       daily:S.daily,lastRound:S.lastRound,versusLast:S.versusLast,
       challenge:S.challenge,playedChallenges:S.playedChallenges.slice(-30),
       sound:S.sound,playStyle:S.playStyle
@@ -2787,6 +2837,14 @@ function loadProgress(){
       S.stampDates=Array.isArray(d.stampDates)
         ?d.stampDates.filter(function(x,i,arr){return typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)&&arr.indexOf(x)===i;}).sort()
         :[];
+      /* 보호권은 기존 저장에 없으면 첫 1개를 드려요. 저장 키는 그대로예요. */
+      S.streakFreezes=typeof d.streakFreezes==="number"&&isFinite(d.streakFreezes)
+        ?Math.max(0,Math.min(2,Math.floor(d.streakFreezes))):1;
+      S.freezeUsedDates=Array.isArray(d.freezeUsedDates)
+        ?d.freezeUsedDates.filter(function(x,i,arr){
+            return typeof x==="string"&&/^\d{4}-\d{2}-\d{2}$/.test(x)
+              &&arr.indexOf(x)===i&&S.stampDates.indexOf(x)<0;}).sort()
+        :[];
       if(d.daily&&typeof d.daily==="object"){
         ["correct","rounds","bestCombo","firstStep","dexNew","todayDish","trial","stamp","saved"]
           .forEach(function(k){S.daily[k]=num(d.daily[k]);});
@@ -2811,13 +2869,13 @@ function loadProgress(){
           date:typeof d.versusLast.date==="string"?d.versusLast.date:""};
       }
       if(d.challenge&&Array.isArray(d.challenge.names)&&d.challenge.names.length===5
-          &&d.challenge.names.every(function(n){return !!findDish(n);})){
+          &&d.challenge.names.every(isFreeDishName)){
         S.challenge={names:d.challenge.names.slice(),score:num(d.challenge.score),
           correct:Math.min(5,num(d.challenge.correct)),
           style:d.challenge.style==="speed"?"speed":"normal"};
       }
       S.playedChallenges=Array.isArray(d.playedChallenges)
-        ?d.playedChallenges.filter(function(c){return typeof c==="string"&&/^Y1[0-9A-Z]{17}$/.test(c);}).slice(-30)
+        ?d.playedChallenges.filter(function(c){return typeof c==="string"&&!!decodeChallenge(c);}).slice(-30)
         :[];
       if(typeof d.sound==="boolean")S.sound=d.sound;
       if(["normal","marathon","speed"].indexOf(d.playStyle)>=0)S.playStyle=d.playStyle;
@@ -3222,8 +3280,8 @@ function renderPackPreview(c){
    아침·점심·저녁 메뉴는 실제로 많이 먹는 것 위주로 구성했어요. */
 var NOW_WEATHER_LABEL={cold:"추운 날",rain:"비 오는 날",mild:"선선한 날",hot:"더운 날"};
 /* 추천 메뉴 풀: 시간대(아침·점심·저녁·밤) × 날씨(추움·비·선선·더움)마다 12개씩,
-   실제로 많이 먹고 검색도 많이 하는 메뉴 위주예요. 퀴즈에 없는 메뉴(치킨·삼겹살 등)는
-   추천 문구로만 보여줘요. 오늘의 요리 문제는 이 표를 쓰지 않고 날짜로만 정해요. */
+   실제로 많이 먹고 검색도 많이 하는 메뉴 위주예요. 이 풀은 추천 문구 전용이고,
+   오늘의 문제는 날짜만으로 따로 고정돼요. */
 var NOW_MENUS={
   morning:{cold:["죽","미역국","된장국","떡국","만둣국","콩나물국","계란찜","북엇국","소고기무국","누룽지","스크램블드 에그","간장계란밥"],
     rain:["죽","된장국","오믈렛","토스트","계란말이","김치볶음밥","만둣국","콩나물국","계란찜","간장계란밥","미역국","누룽지"],
@@ -3288,8 +3346,8 @@ function timeBand(d){
   if(h>=15&&h<21)return {id:"dinner",label:"저녁"};
   return {id:"night",label:"밤"};
 }
-/* 문자열 씨앗으로 난수를 만드는 함수예요. 날짜+시간대+날씨+온도 씨앗은 추천 메뉴에,
-   날짜만 쓴 씨앗은 오늘의 요리 문제에 씨요. */
+/* 추천 메뉴는 날짜+시간대+날씨+온도로 뽑아요. 날씨·온도를 바꾸면 추천 문구만 바뀌고,
+   오늘의 문제와 첫 힌트는 날짜 고정이라 바뀌지 않아요. */
 function nowSeedRand(str){
   var h=2166136261;
   for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}
@@ -3318,7 +3376,7 @@ function nowPick(offset){
      추천 문구는 실제로 뽑힌 첫 두 메뉴로 만들어 문구와 메뉴가 항상 일치해요. */
   /* 오늘 문제 정답 요리명은 추천 메뉴에 절대 넣지 않아요.
      힌트 재료와 함께 보이면 정답이 그대로 드러나니까요. */
-  var quiz=quizDishFor(d);
+  var quiz=todayDishForDate(d);
   var menus=seededSample(NOW_TEMP_MENUS[band.id][temp].filter(function(m){return m!==quiz.n;}),
     3,key+"|temp"+reroll);
   seededSample(NOW_MENUS[band.id][weather],10,key+"|menus"+reroll).forEach(function(m){
@@ -3346,26 +3404,17 @@ function renderNowPick(){
 }
 
 /* ================= 오늘의 요리 / 출석 ================= */
-/* 오늘의 요리 문제는 오직 '로컬 날짜'로만 정해요.
-   같은 날짜라면 새로고침·시간대·날씨·온도와 상관없이 언제나 같은 문제가 나와요.
-   (시간대·날씨·온도 필터는 옆의 '오늘의 한 접시' 추천 메뉴에서만 써요.) */
-function quizDishForDate(key){
-  var rand=nowSeedRand("today-dish|"+key);
-  return DISHES[Math.floor(rand()*DISHES.length)];
-}
-function quizDishFor(d){
-  d=d||new Date();
-  var today=quizDishForDate(dateKey(d));
-  /* 이틀 연속 같은 요리가 나오지 않게, 어제 문제와 같으면 다음 요리로 넘겨요.
-     어제 날짜도 날짜로만 정해지니 결과는 여전히 하루 동안 고정돼요. */
-  var y=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1);
-  if(today===quizDishForDate(dateKey(y))){
-    today=DISHES[(DISHES.indexOf(today)+1)%DISHES.length];
-  }
-  return today;
+/* 오늘의 문제는 날짜만으로 고정돼요. 같은 날 시간대·날씨·온도를 바꿔도
+   문제와 첫 힌트가 바뀌지 않고, 30일 동안 같은 요리가 반복되지 않게 돌아요. */
+function todayDishForDate(d){
+  var day=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
+  var idx=((day*11)+5)%DISHES.length;
+  if(idx<0)idx+=DISHES.length;
+  return DISHES[idx];
 }
 function todayDish(offset){
-  return nowPick(offset).quizDish;
+  var d=new Date();d.setDate(d.getDate()+(offset||0));
+  return todayDishForDate(d);
 }
 function renderToday(){
   refreshDaily();renderNowPick();
@@ -3388,9 +3437,12 @@ function renderStamps(){
   var days=["일","월","화","수","목","금","토"],now=new Date(),today=now.getDay(),html="";
   for(var i=0;i<7;i++){
     var d=new Date(now.getFullYear(),now.getMonth(),now.getDate()+(i-today));
-    var done=S.stampDates.indexOf(dateKey(d))>=0;
-    var cls="stamp"+(i===today?" today":"")+(done?" done":"");
-    html+='<div class="'+cls+'"><div class="dot">✓</div><span>'+days[i]+(i===today?" · 오늘":"")+'</span></div>';
+    var key=dateKey(d);
+    var done=S.stampDates.indexOf(key)>=0;
+    var protectedDay=!done&&S.freezeUsedDates.indexOf(key)>=0;
+    var cls="stamp"+(i===today?" today":"")+(done?" done":protectedDay?" protected":"");
+    html+='<div class="'+cls+'"><div class="dot">'+(protectedDay?"◆":"✓")+'</div><span>'
+      +days[i]+(i===today?" · 오늘":protectedDay?" · 보호":"")+'</span></div>';
   }
   $("stamp-row").innerHTML=html;
   $("btn-stamp").textContent=S.stamped?"오늘 도장 완료! 내일 또 찍어요":"오늘 도장 찍기 · +30점";
@@ -3399,6 +3451,13 @@ function renderStamps(){
   $("stamp-streak").innerHTML=streak>0
     ?"연속 출석 <b>"+streak+"일</b>째예요. 내일도 찍으면 "+(streak+1)+"일이 돼요."
     :"오늘 도장을 찍으면 연속 출석이 시작돼요.";
+  if($("freeze-line")){
+    $("freeze-line").innerHTML="연속 출석 보호권 <b>"+S.streakFreezes+"개</b> 보유 · "
+      +(S.streakFreezes>0
+        ?"하루 빠져도 자동으로 써서 연속 기록을 지켜요. "
+        :"지금은 없어요. ")
+      +"7일 연속 출석마다 1개 충전돼요 (최대 2개).";
+  }
 }
 
 /* ================= 게임 진행 ================= */
@@ -3841,7 +3900,9 @@ function answer(btn,name){
     if(S.wrongCount>=2)S.roundComeback++;
     if(S.timeLeft>=10)S.roundFast++;
     if(personal&&S.mode!=="review")S.correctTotal++;
-    S.lastNewDex=personal&&S.mode!=="review"&&S.collected.indexOf(S.dish.n)<0;
+    /* 정식 팩 요리는 맛보기로만 도감에 수집돼요. 도전장 등 다른 경로로는 수집되지 않아요. */
+    S.lastNewDex=personal&&S.mode!=="review"&&S.collected.indexOf(S.dish.n)<0
+      &&(dishMeta(S.dish).catId==="solo"||S.mode==="trial");
     if(S.lastNewDex)S.collected.push(S.dish.n);
     S.streak++;S.roundBest=Math.max(S.roundBest,S.streak);
     if(personal&&S.mode!=="review")S.bestStreak=Math.max(S.bestStreak,S.streak);
@@ -4088,13 +4149,16 @@ function shareChallenge(msg){
   startRound("round");
 }
 function startChallenge(decoded){
-  if(!decoded)return;
+  if(!decoded||!decoded.names.every(isFreeDishName)){
+    toast("이 도전장은 열 수 없어요. 도전장은 무료 자취생 요리 5문제로만 열려요");
+    return;
+  }
   S.challengeTarget={score:decoded.score,correct:decoded.correct,code:decoded.code};
   S.challengeStyle=decoded.style;
   S.challengeReplay=S.playedChallenges.indexOf(decoded.code)>=0;
   var queue=decoded.names.map(findDish);
   beep([523,659,784],.2);
-  startRound("challenge",queue,{label:"같은 5문제"});
+  startRound("challenge",queue,{label:"친구 도전장"});
   if(S.challengeReplay)
     setMC("mc-face-game","mc-line-game","mc-bubble-game",
       "이미 푼 도전장이에요. 등급 점수는 다시 붙지 않지만, 점수 비교는 그대로예요!","wow");
@@ -4148,7 +4212,8 @@ function endRound(){
   /* 5문제 한 판을 끝내면 그 세트와 내 점수가 도전장이 돼요.
      받은 도전장을 끝내면 같은 세트에 내 점수를 실어 되도전할 수 있어요. */
   var challengeCompare=null;
-  if((S.mode==="round"||S.mode==="challenge")&&S.queue.length===5){
+  if((S.mode==="round"||S.mode==="challenge")&&S.queue.length===5
+    &&S.queue.every(function(d){return dishMeta(d).catId==="solo";})){
     if(S.mode==="challenge"&&S.challengeTarget){
       challengeCompare={friend:S.challengeTarget.score,friendCorrect:S.challengeTarget.correct,
         mine:S.roundScore,myCorrect:S.roundCorrect};
@@ -4275,11 +4340,17 @@ $("btn-stamp").addEventListener("click",function(){
   S.stamped=true;
   refreshDaily();S.daily.stamp=1;
   var prev=rankIndex(S.total);S.total+=30;
+  var streakNow=attendanceStreak(),freezeEarned=false;
+  if(streakNow>0&&streakNow%7===0&&S.streakFreezes<2){
+    S.streakFreezes++;freezeEarned=true;
+  }
+  S.freezeNotice="";
   saveProgress();
   renderStamps();checkMissions();renderStart();
   setMC("mc-face-start","mc-line-start","mc-bubble-start",pick(MC.stamp),"happy");
   beep([659,880],.22);
-  toast(rankIndex(S.total)>prev?"등급 상승! "+RANKS[rankIndex(S.total)].name:"출석 도장 완료 · +30점");
+  toast((rankIndex(S.total)>prev?"등급 상승! "+RANKS[rankIndex(S.total)].name:"출석 도장 완료 · +30점")
+    +(freezeEarned?" · 보호권 1개 충전":""));
 });
 function advanceStep(){
   if(S.locked||S.step>=3)return;
@@ -4645,7 +4716,8 @@ $("btn-reset").addEventListener("click",function(){
   S.collected=[];S.saved=[];S.trialUsed={};S.trialLast={};S.missionsClaimed={};S.seen=[];
   S.todayDone=false;S.todayAttempted=false;S.todayBonusEligible=false;
   S.challenge=null;S.challengeTarget=null;S.challengeReplay=false;S.playedChallenges=[];
-  S.stampDates=[];S.stamped=false;S.lastRound=null;S.versusLast=null;
+  S.stampDates=[];S.stamped=false;S.streakFreezes=1;S.freezeUsedDates=[];S.freezeNotice="";
+  S.lastRound=null;S.versusLast=null;
   S.daily={date:dateKey(),correct:0,rounds:0,bestCombo:0,firstStep:0,dexNew:0,
     todayDish:0,trial:0,stamp:0,saved:0,claimed:[],missionIds:null};
   try{localStorage.removeItem(SAVE_KEY);}catch(e){}
@@ -4684,6 +4756,10 @@ if(pendingMissions.length){
     toast("미션 달성! +"+pendingMissions.reduce(function(a,n){return a+n.pts;},0)+"점 · "
       +pendingMissions.map(function(n){return n.label;}).join(", "));
   },700);
+}
+if(S.freezeNotice){
+  saveProgress();renderStamps();
+  setTimeout(function(){toast(S.freezeNotice);},1500);
 }
 setMC("mc-face-start","mc-line-start","mc-bubble-start",
   S.total>0?"다시 오셨네요! 「"+RANKS[rankIndex(S.total)].name+"」 "+fmt(S.total)+"점에서 이어서 가요.":pick(MC.open),
