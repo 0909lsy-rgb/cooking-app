@@ -1689,7 +1689,7 @@ body{background:linear-gradient(180deg,#f0d7ba 0,var(--bg) 280px)}
               <button type="button" data-temp="hot28" aria-pressed="false">28° 이상</button>
             </div>
             <div class="nowpick-meta" id="nowpick-meta"></div>
-            <p class="now-note">시간은 자동으로 보고, 날씨와 온도는 지금 느낌을 골라주세요. 시간·날씨·온도 조합으로 실제로 많이 먹는 메뉴를 뽑아 보여주고, 그 조합에 맞는 요리가 오늘의 문제로 나와요.</p>
+            <p class="now-note">시간은 자동으로 보고, 날씨와 온도는 지금 느낌을 골라주세요. 위 추천 메뉴는 그 조합에 맞춰 바뀌지만, 오늘의 요리 문제는 날짜로만 정해져 같은 날엔 날씨·시간대를 바꿔도 그대로예요.</p>
             <button type="button" class="now-reroll" id="btn-now-reroll">추천 메뉴 다시 뽑기</button>
             <div class="today-teaser" id="today-teaser"></div>
             <button class="btn btn-yellow btn-block" id="btn-today">오늘의 요리 도전하기</button>
@@ -3223,7 +3223,7 @@ function renderPackPreview(c){
 var NOW_WEATHER_LABEL={cold:"추운 날",rain:"비 오는 날",mild:"선선한 날",hot:"더운 날"};
 /* 추천 메뉴 풀: 시간대(아침·점심·저녁·밤) × 날씨(추움·비·선선·더움)마다 12개씩,
    실제로 많이 먹고 검색도 많이 하는 메뉴 위주예요. 퀴즈에 없는 메뉴(치킨·삼겹살 등)는
-   추천 문구로만 보여주고, 퀴즈는 아래 NOW_QUIZ_* 풀에서 과정 힌트와 연결해요. */
+   추천 문구로만 보여줘요. 오늘의 요리 문제는 이 표를 쓰지 않고 날짜로만 정해요. */
 var NOW_MENUS={
   morning:{cold:["죽","미역국","된장국","떡국","만둣국","콩나물국","계란찜","북엇국","소고기무국","누룽지","스크램블드 에그","간장계란밥"],
     rain:["죽","된장국","오믈렛","토스트","계란말이","김치볶음밥","만둣국","콩나물국","계란찜","간장계란밥","미역국","누룽지"],
@@ -3241,20 +3241,6 @@ var NOW_MENUS={
     rain:["떡볶이","라면","김치전","어묵탕","해물파전","감자전","짬뽕","우동","군만두","순대","튀김","족발"],
     mild:["치킨","라면","떡볶이","주먹밥","족발","피자","순대","튀김","김밥","콘치즈","계란찜","비빔면"],
     hot:["비빔면","주먹밥","계란찜","치킨","냉면","쫄면","김밥","샐러드","과일","콩국수","막국수","아이스크림"]}
-};
-/* 퀴즈 풀(무료 요리 30개 안에서): 시간대 풀 + 날씨 풀을 겹쳐 가중치로 뽑아요.
-   둘 다 맞는 요리가 더 자주 나오고, 한쪽만 맞는 요리도 가끔 나와서 매번 달라져요. */
-var NOW_QUIZ_TIME={
-  morning:["간장계란밥","길거리토스트","계란샌드위치","소고기미역국","김치볶음밥","계란말이","콩나물국","만둣국","계란찜","참치주먹밥","참치김밥","햄마요덮밥"],
-  lunch:["참치김치찌개","김치볶음밥","카레라이스","짜장라면","참치마요덮밥","오므라이스","부대찌개","잔치국수","햄마요덮밥","참치김밥","감자수제비","알리오올리오","두부조림","어묵볶음"],
-  dinner:["참치김치찌개","부대찌개","소시지야채볶음","두부조림","어묵볶음","알리오올리오","김치볶음밥","카레라이스","감자조림","계란말이","오므라이스","김치전","콘치즈","만둣국"],
-  night:["라면","떡볶이","콘치즈","계란찜","참치주먹밥","간장계란밥","비빔면","짜장라면","김치전","만둣국","참치김밥","길거리토스트"]
-};
-var NOW_QUIZ_WEATHER={
-  cold:["참치김치찌개","만둣국","콩나물국","소고기미역국","부대찌개","감자수제비","잔치국수","라면","계란찜","카레라이스","두부조림","감자조림"],
-  rain:["김치전","감자수제비","잔치국수","만둣국","떡볶이","라면","참치김치찌개","콩나물국","부대찌개","짜장라면","어묵볶음"],
-  mild:["김치볶음밥","카레라이스","오므라이스","두부조림","어묵볶음","소시지야채볶음","알리오올리오","계란말이","간장계란밥","참치마요덮밥","햄마요덮밥","감자조림","길거리토스트"],
-  hot:["비빔면","참치김밥","계란샌드위치","참치주먹밥","길거리토스트","참치마요덮밥","간장계란밥","계란말이","콩나물국"]
 };
 var nowWeather=null; /* 사용자가 고른 날씨, 없으면 계절 기준 */
 var nowTemp=null; /* 사용자가 고른 온도 구간, 없으면 계절 기준 */
@@ -3282,14 +3268,6 @@ var NOW_TEMP_MENUS={
     warm20:["비빔면","치킨","주먹밥","김밥","계란찜","족발"],
     hot28:["비빔면","냉면","쫄면","과일","콩국수","아이스크림"]}
 };
-/* 온도 구간별 퀴즈 풀(무료 요리 30개 안에서): 오늘의 문제 뽑기에 가중치로 더해져요. */
-var NOW_QUIZ_TEMP={
-  freezing:["참치김치찌개","만둣국","부대찌개","콩나물국","소고기미역국","감자수제비","잔치국수","라면","계란찜"],
-  cold0:["참치김치찌개","두부조림","카레라이스","만둣국","떡볶이","김치전","계란말이","감자조림"],
-  mild10:["김치볶음밥","오므라이스","카레라이스","두부조림","어묵볶음","소시지야채볶음","알리오올리오","계란말이"],
-  warm20:["비빔면","참치김밥","길거리토스트","계란샌드위치","참치주먹밥","참치마요덮밥","간장계란밥"],
-  hot28:["비빔면","참치김밥","계란샌드위치","참치주먹밥","길거리토스트","콩나물국"]
-};
 function seasonTemp(d){
   var m=d.getMonth()+1;
   if(m===12||m<=2)return "cold0";
@@ -3310,8 +3288,8 @@ function timeBand(d){
   if(h>=15&&h<21)return {id:"dinner",label:"저녁"};
   return {id:"night",label:"밤"};
 }
-/* 날짜+시간대+날씨로 씨앗을 만들어 같은 날 같은 조합은 같은 결과가 나오고,
-   날이 바뀌거나 날씨를 바꾸면 새로 뽑혀요. */
+/* 문자열 씨앗으로 난수를 만드는 함수예요. 날짜+시간대+날씨+온도 씨앗은 추천 메뉴에,
+   날짜만 쓴 씨앗은 오늘의 요리 문제에 씨요. */
 function nowSeedRand(str){
   var h=2166136261;
   for(var i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}
@@ -3340,7 +3318,7 @@ function nowPick(offset){
      추천 문구는 실제로 뽑힌 첫 두 메뉴로 만들어 문구와 메뉴가 항상 일치해요. */
   /* 오늘 문제 정답 요리명은 추천 메뉴에 절대 넣지 않아요.
      힌트 재료와 함께 보이면 정답이 그대로 드러나니까요. */
-  var quiz=quizDishFor(band,weather,temp,d);
+  var quiz=quizDishFor(d);
   var menus=seededSample(NOW_TEMP_MENUS[band.id][temp].filter(function(m){return m!==quiz.n;}),
     3,key+"|temp"+reroll);
   seededSample(NOW_MENUS[band.id][weather],10,key+"|menus"+reroll).forEach(function(m){
@@ -3368,22 +3346,23 @@ function renderNowPick(){
 }
 
 /* ================= 오늘의 요리 / 출석 ================= */
-function quizDishFor(band,weather,temp,d){
-  var score={},timeScore={};
-  NOW_QUIZ_TIME[band.id].forEach(function(n){score[n]=(score[n]||0)+2;timeScore[n]=2;});
-  NOW_QUIZ_WEATHER[weather].forEach(function(n){score[n]=(score[n]||0)+2;});
-  NOW_QUIZ_TEMP[temp].forEach(function(n){score[n]=(score[n]||0)+2;});
-  /* 시간대에 실제로 먹는 요리 중에서만 뽑고, 날씨·온도가 겹칠수록 자주 나와요. */
-  var pool=DISHES.filter(function(dish){return timeScore[dish.n]>0;});
-  if(!pool.length)pool=DISHES;
-  var total=pool.reduce(function(sum,dish){return sum+score[dish.n]*score[dish.n];},0);
-  var rand=nowSeedRand(dateKey(d)+"|"+band.id+"|"+weather+"|"+temp+"|quiz");
-  var roll=rand()*total;
-  for(var i=0;i<pool.length;i++){
-    roll-=score[pool[i].n]*score[pool[i].n];
-    if(roll<0)return pool[i];
+/* 오늘의 요리 문제는 오직 '로컬 날짜'로만 정해요.
+   같은 날짜라면 새로고침·시간대·날씨·온도와 상관없이 언제나 같은 문제가 나와요.
+   (시간대·날씨·온도 필터는 옆의 '오늘의 한 접시' 추천 메뉴에서만 써요.) */
+function quizDishForDate(key){
+  var rand=nowSeedRand("today-dish|"+key);
+  return DISHES[Math.floor(rand()*DISHES.length)];
+}
+function quizDishFor(d){
+  d=d||new Date();
+  var today=quizDishForDate(dateKey(d));
+  /* 이틀 연속 같은 요리가 나오지 않게, 어제 문제와 같으면 다음 요리로 넘겨요.
+     어제 날짜도 날짜로만 정해지니 결과는 여전히 하루 동안 고정돼요. */
+  var y=new Date(d.getFullYear(),d.getMonth(),d.getDate()-1);
+  if(today===quizDishForDate(dateKey(y))){
+    today=DISHES[(DISHES.indexOf(today)+1)%DISHES.length];
   }
-  return pool[pool.length-1];
+  return today;
 }
 function todayDish(offset){
   return nowPick(offset).quizDish;

@@ -8,7 +8,7 @@
 
 - 패키지명: `com.kindhour.cooking`
 - 앱 이름: 무슨 요리게요
-- `versionName 1.0.0`, `versionCode 1`
+- `versionName 1.0.2`, `versionCode 3`
 - `minSdk 24`, `targetSdk 35`, `compileSdk 35`
 - 로드 주소: `https://appassets.androidplatform.net/assets/index.html`
   (localStorage 점수·등급·도감 기록이 안정적인 보안 오리진에 저장됨)
